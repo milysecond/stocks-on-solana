@@ -42,3 +42,5 @@ next-env.d.ts
 .open-next/
 
 !.env.example
+
+.wrangler/

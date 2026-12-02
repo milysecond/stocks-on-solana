@@ -1,16 +1,9 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import {
-  fetchKaminoEquityReserves,
-  formatApy,
-  formatLtv,
-  formatUsd,
-  KAMINO_EQUITIES_URL,
-  type KaminoReserve,
-} from '@/lib/kamino';
-import { getTokenPagePath } from '@/lib/tokens';
+import { fetchKaminoEquityReserves, KAMINO_EQUITIES_URL } from '@/lib/kamino';
 import { fetchScreenerBundle } from '@/lib/discover-tokens';
+import CollateralTable from '@/components/CollateralTable';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -68,18 +61,6 @@ const h1: CSSProperties = {
   color: 'transparent',
 };
 const lead: CSSProperties = { fontSize: 15, color: '#888', lineHeight: 1.6, maxWidth: 640, margin: '0 0 32px' };
-const th: CSSProperties = {
-  textAlign: 'left',
-  fontSize: 10,
-  letterSpacing: 1.5,
-  color: '#888',
-  fontWeight: 600,
-  padding: '10px 12px',
-  borderBottom: '1px solid #1e1e1e',
-  whiteSpace: 'nowrap',
-};
-const td: CSSProperties = { padding: '12px', borderBottom: '1px solid #141414', fontSize: 13, verticalAlign: 'middle' };
-const right: CSSProperties = { ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' };
 const navLink: CSSProperties = { color: '#666', textDecoration: 'none', fontSize: 11, letterSpacing: 1 };
 
 export default async function CollateralPage() {
@@ -87,7 +68,9 @@ export default async function CollateralPage() {
     fetchKaminoEquityReserves(),
     fetchScreenerBundle().catch(() => null),
   ]);
-  const byMint = new Map((bundle?.tokens ?? []).map((t) => [t.mint, t]));
+  const tokensByMint = Object.fromEntries(
+    (bundle?.tokens ?? []).map((t) => [t.mint, { symbol: t.symbol, name: t.name, mint: t.mint }]),
+  );
 
   return (
     <main style={page}>
@@ -115,26 +98,7 @@ export default async function CollateralPage() {
             directly, or try this page again in a minute.
           </p>
         ) : (
-          <div style={{ overflowX: 'auto', border: '1px solid #1e1e1e', borderRadius: 12, background: '#0d0d0d' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 720 }}>
-              <thead>
-                <tr>
-                  <th style={th}>Asset</th>
-                  <th style={th}>Market</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Max LTV</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Borrow APY</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Supply</th>
-                  <th style={{ ...th, textAlign: 'right' }}>Borrowed</th>
-                  <th style={{ ...th, textAlign: 'right' }}></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <ReserveRow key={`${row.market}-${row.mint}`} row={row} token={byMint.get(row.mint)} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CollateralTable rows={rows} tokensByMint={tokensByMint} />
         )}
 
         <footer
@@ -155,48 +119,5 @@ export default async function CollateralPage() {
         </footer>
       </div>
     </main>
-  );
-}
-
-function ReserveRow({
-  row,
-  token,
-}: {
-  row: KaminoReserve;
-  token?: { symbol: string; name: string; mint: string };
-}) {
-  const href = token ? getTokenPagePath(token) : null;
-  const name = token?.name;
-  return (
-    <tr>
-      <td style={td}>
-        {href ? (
-          <Link href={href} style={{ color: '#e8e8e8', textDecoration: 'none' }}>
-            <div style={{ fontWeight: 700, color: '#ffb000' }}>{row.symbol}</div>
-            {name ? <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>{name}</div> : null}
-          </Link>
-        ) : (
-          <>
-            <div style={{ fontWeight: 700 }}>{row.symbol}</div>
-            <div style={{ fontSize: 11, color: '#666', marginTop: 2 }}>Not in the screener</div>
-          </>
-        )}
-      </td>
-      <td style={{ ...td, color: '#aaa' }}>{row.marketName}</td>
-      <td style={right}>{formatLtv(row.maxLtv) ?? '—'}</td>
-      <td style={right}>{formatApy(row.borrowApy) ?? '—'}</td>
-      <td style={right}>{formatUsd(row.totalSupplyUsd) ?? '—'}</td>
-      <td style={right}>{formatUsd(row.totalBorrowUsd) ?? '—'}</td>
-      <td style={{ ...right, whiteSpace: 'nowrap' }}>
-        <a
-          href={row.kaminoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ color: '#ffb000', textDecoration: 'none', fontSize: 11, letterSpacing: 1 }}
-        >
-          KAMINO ↗
-        </a>
-      </td>
-    </tr>
   );
 }

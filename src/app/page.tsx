@@ -10,6 +10,7 @@ import { ListingHoursLine, MarketStatusItem } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
 import { SITE_DESCRIPTION } from '@/lib/seo';
 import LoadingOrb from '@/components/LoadingOrb';
+import CreditStrip from '@/components/CreditStrip';
 
 interface PriceEntry {
   price: number;
@@ -1855,18 +1856,36 @@ function HomeInner() {
           bottom: 0;
           left: 0;
           right: 0;
-          height: 44px;
+          height: auto;
           display: flex;
+          flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 20px;
+          gap: 2px;
+          padding: 8px 16px 10px;
           font-size: 9px;
           color: #333;
           letter-spacing: 2px;
           border-top: 1px solid var(--border);
           background: var(--bg-secondary);
           z-index: 40;
-          overflow: hidden;
+        }
+        .footer .site-credits {
+          border-top: none;
+          padding: 2px 0 4px;
+          background: transparent;
+          width: 100%;
+        }
+        .footer-meta {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+          flex-wrap: wrap;
+        }
+        main[data-sos-home] { padding-bottom: 92px; }
+        @media (max-width: 640px) {
+          main[data-sos-home] { padding-bottom: 200px; }
         }
         .footer-pbs { opacity: 0.55; transition: opacity 0.15s; display: flex; align-items: center; flex-shrink: 0; }
         .footer-pbs:hover { opacity: 1; }
@@ -2036,7 +2055,7 @@ function HomeInner() {
 
       `}</style>
 
-      <main style={{ minHeight: '100vh', background: 'var(--bg)', paddingBottom: 44 }}>
+      <main data-sos-home style={{ minHeight: "100vh", background: "var(--bg)" }}>
         {/* Visually hidden H1 for SEO / heading order */}
         
         {/* Header */}
@@ -2452,40 +2471,28 @@ function HomeInner() {
         )}
 
         <footer className="footer">
-          <a href="https://solana.com" target="_blank" rel="noopener noreferrer" className="footer-pbs" aria-label="Powered by Solana">
-            <img src="/stacked-white.svg" alt="Powered by Solana" style={{ display: 'block', height: 22, width: 'auto', borderRadius: 4 }} />
-          </a>
-          <span className="footer-dot" aria-hidden>·</span>
-          <a
-            href="https://graysunderland.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-gray"
-            aria-label="Design by Gray — opens graysunderland.com"
-            title="Design by Gray Sunderland"
-          >
-            Design by <strong>Gray</strong>
-          </a>
-          <span className="footer-dot" aria-hidden>·</span>
-          <a
-            href="https://milysec.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="footer-milysec"
-            aria-label="Made by Milysec — opens milysec.com"
-            title="Made by Milysec"
-          >
-            <img src="/made-by-milysec.png" alt="Made by Milysec" height={22} />
-          </a>
-          <span className="footer-dot" aria-hidden>·</span>
-          <button
-            type="button"
-            onClick={() => { setShowWelcome(true); setWelcomeCountdown(8); }}
-            className="footer-link"
-            title="Info, legal & partners"
-          >
-            INFO
-          </button>
+          <CreditStrip />
+          <div className="footer-meta">
+            <a
+              href="https://graysunderland.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-gray"
+              aria-label="Design by Gray — opens graysunderland.com"
+              title="Design by Gray Sunderland"
+            >
+              Design by <strong>Gray</strong>
+            </a>
+            <span className="footer-dot" aria-hidden>·</span>
+            <button
+              type="button"
+              onClick={() => { setShowWelcome(true); setWelcomeCountdown(8); }}
+              className="footer-link"
+              title="Info, legal & partners"
+            >
+              INFO
+            </button>
+          </div>
         </footer>
 
         {/* Token detail modal */}

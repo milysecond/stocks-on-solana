@@ -103,21 +103,6 @@ export function PageShell({
             >
               Design by <span style={{ color: '#e8e8e8', fontWeight: 600, marginLeft: 4 }}>Gray</span>
             </a>
-            <a
-              href="https://milysec.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Made by Milysec — opens milysec.com"
-              style={{ display: 'inline-flex', alignItems: 'center', opacity: 0.85, lineHeight: 0 }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/made-by-milysec.png"
-                alt="Made by Milysec"
-                height={24}
-                style={{ height: 24, width: 'auto' }}
-              />
-            </a>
           </div>
           <div style={{ display: 'flex', gap: 16, fontSize: 11, letterSpacing: 1 }}>
             <Link href="/brand" style={{ color: '#666', textDecoration: 'none' }}>

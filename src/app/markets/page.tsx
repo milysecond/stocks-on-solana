@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { MarketsShell } from '@/components/MarketsChrome';
 import { EXCHANGES, getCountries, REGION_ORDER } from '@/lib/markets';
 import { computeCoverage } from '@/lib/markets-coverage';
-import { fetchScreenerBundle } from '@/lib/discover-tokens';
+import { loadMarketTokens } from '@/lib/markets-data';
 import { MarketsBoard, type BoardExchange } from './MarketsBoard';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
-export const revalidate = 3600;
+export const fetchCache = 'force-no-store';
 
 export const metadata: Metadata = {
   title: 'Markets — Stock exchange hours worldwide',
@@ -32,13 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MarketsPage() {
-  let tokens = (await import('@/lib/tokens')).ALL_TOKENS;
-  try {
-    const bundle = await fetchScreenerBundle();
-    if (bundle.tokens.length) tokens = bundle.tokens;
-  } catch {
-    // fall back to the static list
-  }
+  const tokens = await loadMarketTokens();
   const coverage = computeCoverage(tokens);
   const countries = getCountries();
 

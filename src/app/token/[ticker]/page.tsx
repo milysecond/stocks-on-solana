@@ -8,6 +8,7 @@ import {
   getStonkScreenerUrl,
   getXStocksTradeUrl,
 } from '@/lib/tokens';
+import { getSunriseTradeUrl } from '@/lib/sunrise';
 import { resolveToken, tokenShareUrl } from '@/lib/resolve-token';
 import { fetchScreenerPrices } from '@/lib/discover-tokens';
 import TokenDetailClient from '@/components/TokenDetailClient';
@@ -72,6 +73,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
   const xstocksUrl = getXStocksTradeUrl(token);
   const backpackUrl = getBackpackTradeUrl(token);
   const gecko = getCoinGeckoRef(token.mint);
+  const sunriseUrl = getSunriseTradeUrl(token);
   const underlying =
     token.company || token.symbol.replace(/pre$/i, '').replace(/on$/i, '').replace(/x$/i, '').toUpperCase();
 
@@ -163,6 +165,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
           stonkUrl={stonkUrl}
           xstocksUrl={xstocksUrl}
           backpackUrl={backpackUrl}
+          sunriseUrl={sunriseUrl}
           screenerUrl={screenerUrl}
           coingeckoId={gecko.coinId}
           geckoPool={gecko.pool}

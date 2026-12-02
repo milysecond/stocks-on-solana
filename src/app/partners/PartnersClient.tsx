@@ -1,6 +1,7 @@
 'use client';
 
-import { LEAP_REFERRAL_URL } from '@/lib/tokens';
+import { LEAP_REFERRAL_URL, getXStocksPointsUrl } from '@/lib/tokens';
+import { getSunriseHomeUrl } from '@/lib/sunrise';
 
 const partners = [
   {
@@ -19,7 +20,7 @@ const partners = [
   {
     name: 'xStocks',
     description: 'Tokenized equities on Solana — trade stocks including Apple, Tesla, NVIDIA and more with instant settlement.',
-    url: 'https://defi.xstocks.fi/points?ref=NEWUSER',
+    url: getXStocksPointsUrl(),
     logo: '/partners/xstocks.png',
     color: '#00c2ff',
   },
@@ -37,6 +38,13 @@ const partners = [
     logo: '/partners/leap.png',
     color: '#fffe95',
     sponsored: true,
+  },
+  {
+    name: 'Sunrise',
+    description: 'Trading app for Backpack Securities tokenized stocks on Solana. Canonical mints, buy and sell from the token page.',
+    url: getSunriseHomeUrl(),
+    logo: '/partners/sunrise.png',
+    color: '#e44710',
   },
   {
     name: 'Ondo',

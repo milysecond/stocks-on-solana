@@ -481,6 +481,37 @@ export function getJupiterTokenUrl(token: StockToken): string {
   return `https://jup.ag/tokens/${token.mint}?referrer=${JUP_REFERRER}`;
 }
 
+/**
+ * Jupiter Perps stock markets (Beta, GUM orderbook, USDC collateral).
+ * Verified live 3 Dec 2026 against https://api.gum.ag/app/perps/markets and
+ * https://docs.jup.ag/user-docs/trade/perps/beta-markets. jup.ag itself routes a
+ * selected market to /perps/long/USDC-<MARKET>; unknown markets fall back to SOL,
+ * so only list markets that exist.
+ */
+export const JUPITER_PERPS_STOCK_MARKETS = [
+  { market: 'SPCX', underlying: 'SpaceX', match: /\bspace\s?x\b/i },
+  { market: 'ANT', underlying: 'Anthropic', match: /\banthropic\b/i },
+  { market: 'SNDK', underlying: 'SanDisk', match: /\bsandisk\b/i },
+  { market: 'SKHYNIX', underlying: 'SK hynix', match: /\bsk\s?hynix\b/i },
+] as const;
+
+/** Leveraged / inverse wrappers track a multiple, not the share, so no perps link. */
+const LEVERAGED_PRODUCT = /\b(\d+(\.\d+)?x|long|short|inverse|leveraged|daily|etf)\b/i;
+
+export function getJupiterPerpsMarket(token: Pick<StockToken, 'name' | 'symbol'>): string | null {
+  const name = token.name || '';
+  if (LEVERAGED_PRODUCT.test(name)) return null;
+  const hit = JUPITER_PERPS_STOCK_MARKETS.find((m) => m.match.test(name));
+  return hit ? hit.market : null;
+}
+
+/** Jupiter Perps deep link (long side; users can flip to short) + referral */
+export function getJupiterPerpsUrl(token: Pick<StockToken, 'name' | 'symbol'>): string | null {
+  const market = getJupiterPerpsMarket(token);
+  if (!market) return null;
+  return `https://jup.ag/perps/long/USDC-${market}?referrer=${JUP_REFERRER}`;
+}
+
 /** StonkScreener token page (sister screener) */
 export function getStonkScreenerUrl(token: StockToken): string {
   return `https://stonkscreener.com/token/${token.mint}`;

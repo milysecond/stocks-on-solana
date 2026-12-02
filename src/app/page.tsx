@@ -4,7 +4,7 @@ import React, { useEffect, useState, useCallback, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowUpDown, ArrowUp, ArrowDown, RefreshCw, ExternalLink, Search, X, TrendingUp, TrendingDown, Droplets, BarChart2, ChevronLeft, ChevronRight, Star, LogOut, Shield, FileText, Handshake } from 'lucide-react';
-import { ALL_TOKENS, StockToken, getBackpackTradeUrl, getJupiterTradeUrl, getStonkScreenerUrl, getXStocksPointsUrl, getXStocksTradeUrl, getTokenPagePath, getTokenPageUrl, LEAP_REFERRAL_URL, type QuoteCurrency } from '@/lib/tokens';
+import { ALL_TOKENS, StockToken, getBackpackTradeUrl, getJupiterPerpsUrl, getJupiterTradeUrl, getStonkScreenerUrl, getXStocksPointsUrl, getXStocksTradeUrl, getTokenPagePath, getTokenPageUrl, LEAP_REFERRAL_URL, type QuoteCurrency } from '@/lib/tokens';
 import { getSunriseHomeUrl, getSunriseTradeUrl } from '@/lib/sunrise';
 import { ListingHoursLine, MarketStatusItem } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
@@ -390,6 +390,18 @@ function TokenModal({ row, onClose, onPrev, onNext, index, total, starred, toggl
           >
             <img src="/partners/jupiter.png" alt="" className="partner-logo" />
           </a>
+          {getJupiterPerpsUrl(row) && (
+            <a
+              href={getJupiterPerpsUrl(row)!}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tm-buy-btn tm-buy-btn-perps"
+              title="Leveraged perp on Jupiter Perps (Beta)"
+              aria-label="Trade perps on Jupiter"
+            >
+              PERPS
+            </a>
+          )}
           <a
             href={getStonkScreenerUrl(row)}
             target="_blank"
@@ -588,6 +600,18 @@ function DesktopTable({ sorted, SortIcon, toggleSort, starred, toggleStar }: {
                   >
                     <img src="/partners/jupiter.png" alt="" className="partner-logo" />
                   </a>
+                  {getJupiterPerpsUrl(row) && (
+                    <a
+                      href={getJupiterPerpsUrl(row)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="buy-btn buy-btn-perps"
+                      title="Leveraged perp on Jupiter Perps (Beta)"
+                      aria-label="Trade perps on Jupiter"
+                    >
+                      PERPS
+                    </a>
+                  )}
                   <a
                     href={getStonkScreenerUrl(row)}
                     target="_blank"
@@ -1467,6 +1491,10 @@ function HomeInner() {
         .tm-buy-btn-jup { /* primary stays brand */ }
         .tm-buy-btn-backpack { background: transparent; border: 1px solid rgba(227,62,62,0.45); color: #e33e3e; flex: none; padding: 10px 14px; }
         .tm-buy-btn-backpack:hover { background: rgba(227,62,62,0.08); opacity: 1; }
+        .buy-btn-perps { height: 30px; padding: 0 8px; border-radius: 8px; color: var(--amber); border-color: rgba(255,176,0,0.35); font-family: var(--font-mono), "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 1px; }
+        .buy-btn-perps:hover { background: rgba(255,176,0,0.1); border-color: rgba(255,176,0,0.6); }
+        .tm-buy-btn-perps { background: transparent; border: 1px solid rgba(255,176,0,0.5); color: var(--amber); flex: none; height: 44px; padding: 0 14px; border-radius: 10px; font-family: var(--font-mono), "JetBrains Mono", monospace; }
+        .tm-buy-btn-perps:hover { background: rgba(255,176,0,0.1); opacity: 1; }
         .buy-btn-leap { color: #fffe95; }
         .buy-btn-leap:hover { background: rgba(255,254,149,0.08); border-color: rgba(255,254,149,0.35); }
         .tm-buy-btn-leap { background: transparent; border: 1px solid rgba(255,254,149,0.4); color: #fffe95; flex: none; padding: 10px 14px; }
@@ -2398,6 +2426,18 @@ function HomeInner() {
                     >
                       <img src="/partners/jupiter.png" alt="" className="partner-logo" />
                     </a>
+                    {getJupiterPerpsUrl(row) && (
+                      <a
+                        href={getJupiterPerpsUrl(row)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="buy-btn buy-btn-perps"
+                        title="Leveraged perp on Jupiter Perps (Beta)"
+                        aria-label="Trade perps on Jupiter"
+                      >
+                        PERPS
+                      </a>
+                    )}
                     <a
                       href={getStonkScreenerUrl(row)}
                       target="_blank"

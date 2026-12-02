@@ -259,6 +259,9 @@ export default function ExchangesPage() {
 
         {/* Jump nav */}
         <div style={jumpRow}>
+          <a href="/collateral" style={jumpChip}>
+            Kamino collateral
+          </a>
           <a href="#solana" style={jumpChip}>
             Solana venues
           </a>

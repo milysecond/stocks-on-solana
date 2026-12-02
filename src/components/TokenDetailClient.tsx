@@ -8,6 +8,7 @@ import { geckoTerminalPoolEmbed, geckoTerminalPoolUrl, geckoTerminalTokenUrl } f
 import { ListingHoursLine } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
 import { LEAP_REFERRAL_URL } from '@/lib/tokens';
+import { formatApy, formatLtv, formatUsd, type KaminoReserve } from '@/lib/kamino';
 import type { ListingVenue, QuoteCurrency } from '@/lib/tokens';
 
 export type TokenDetailProps = {
@@ -30,6 +31,8 @@ export type TokenDetailProps = {
   coingeckoId?: string | null;
   /** Top GeckoTerminal Solana pool from the static build map */
   geckoPool?: string | null;
+  /** Live Kamino collateral metrics for this mint, if listed. */
+  kamino?: KaminoReserve | null;
   initial?: {
     price: number | null;
     change24h: number | null;
@@ -90,6 +93,7 @@ export default function TokenDetailClient(props: TokenDetailProps) {
     backpackUrl,
     sunriseUrl,
     screenerUrl,
+    kamino = null,
     initial,
   } = props;
 
@@ -679,6 +683,53 @@ export default function TokenDetailClient(props: TokenDetailProps) {
           </a>
         </div>
       </div>
+
+
+      {kamino && (
+        <div style={{ marginBottom: 32 }}>
+          <h2 style={{ fontSize: 13, letterSpacing: 2, color: '#ffb000', margin: '0 0 12px' }}>KAMINO COLLATERAL</h2>
+          <div
+            style={{
+              border: '1px solid #1e1e1e',
+              borderRadius: 14,
+              background: '#0d0d0d',
+              padding: '18px 18px 16px',
+            }}
+          >
+            <div style={{ fontSize: 13, color: '#aaa', marginBottom: 14, lineHeight: 1.5 }}>
+              Use {symbol} as collateral on Kamino&apos;s {kamino.marketName} market. Figures are live from Kamino Lend. Borrowing can be liquidated.
+            </div>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))',
+                gap: 12,
+                marginBottom: 16,
+              }}
+            >
+              {[
+                ['Max LTV', formatLtv(kamino.maxLtv)],
+                ['Borrow APY', formatApy(kamino.borrowApy)],
+                ['Supply', formatUsd(kamino.totalSupplyUsd)],
+                ['Borrowed', formatUsd(kamino.totalBorrowUsd)],
+              ].filter(([, v]) => v).map(([label, value]) => (
+                <div key={label}>
+                  <div style={{ fontSize: 10, letterSpacing: 1.5, color: '#888' }}>{label}</div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: '#e8e8e8', marginTop: 4 }}>{value}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <a href={kamino.kaminoUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#ffb000')}>
+                Use as collateral on Kamino
+              </a>
+              <a href="/collateral" style={tradeBtn('#888')}>
+                All Kamino markets
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Provider + company cards */}
       <div

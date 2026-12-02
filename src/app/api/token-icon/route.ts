@@ -126,8 +126,12 @@ export async function GET(req: NextRequest) {
 
   // Try Helius DAS for unknown tokens
   try {
-    const apiKey = '8c4a4f60-92ba-4de2-b779-31201cb41a98';
-    const res = await fetch(`https://mainnet.helius-rpc.com/?api-key=${apiKey}`, {
+    // HELIUS_API_KEY is a server-side Cloudflare secret; falls back to the public-tier RPC endpoint.
+    const heliusKey = process.env.HELIUS_API_KEY;
+    const rpcUrl = heliusKey
+      ? `https://mainnet.helius-rpc.com/?api-key=${heliusKey}`
+      : 'https://cassandra-bq5oqs-fast-mainnet.helius-rpc.com/';
+    const res = await fetch(rpcUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getAsset', params: { id: mint } }),

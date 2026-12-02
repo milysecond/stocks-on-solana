@@ -113,6 +113,7 @@ export default async function CollateralPage() {
             letterSpacing: 1,
           }}
         >
+          <Link href="/markets" style={navLink}>MARKETS</Link>
           <Link href="/exchanges" style={navLink}>EXCHANGES</Link>
           <Link href="/partners" style={navLink}>PARTNERS</Link>
           <Link href="/brand" style={navLink}>BRAND</Link>

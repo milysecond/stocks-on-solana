@@ -12,6 +12,7 @@ import { getSecuritizeTradeUrl } from '@/lib/securitize';
 import { getSunriseTradeUrl } from '@/lib/sunrise';
 import { resolveToken, tokenShareUrl } from '@/lib/resolve-token';
 import { fetchScreenerPrices } from '@/lib/discover-tokens';
+import CoinGeckoPanel from '@/components/CoinGeckoPanel';
 import TokenDetailClient from '@/components/TokenDetailClient';
 import { getCoinGeckoRef } from '@/lib/coingecko';
 import { fetchKaminoEquityReserves, findKaminoReserve } from '@/lib/kamino';
@@ -177,6 +178,8 @@ export default async function TokenPage({ params, searchParams }: Props) {
           kamino={kamino}
           initial={initial}
         />
+
+        <CoinGeckoPanel mint={token.mint} />
 
         {related.length > 0 && (
           <section style={{ maxWidth: 860, margin: '40px auto 0' }}>

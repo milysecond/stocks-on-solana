@@ -117,6 +117,9 @@ export function PageShell({
             <Link href="/exchanges" style={{ color: '#666', textDecoration: 'none' }}>
               EXCHANGES
             </Link>
+            <Link href="/premium" style={{ color: '#666', textDecoration: 'none' }}>
+              PREMIUM
+            </Link>
             <Link href="/collateral" style={{ color: '#666', textDecoration: 'none' }}>
               COLLATERAL
             </Link>

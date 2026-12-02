@@ -100,6 +100,7 @@ export function MarketsShell({
           }}
         >
           <Link href="/exchanges" style={foot}>Exchanges</Link>
+          <Link href="/premium" style={foot}>Premium</Link>
           <Link href="/collateral" style={foot}>Collateral</Link>
           <Link href="/partners" style={foot}>Partners</Link>
           <Link href="/brand" style={foot}>Brand</Link>

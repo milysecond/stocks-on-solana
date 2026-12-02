@@ -82,6 +82,37 @@ npx wrangler pages deploy .vercel/output/static --project-name=stocks-on-solana 
 
 `npx @cloudflare/next-on-pages` runs the Vercel build adapter. That directory name is the adapter output. The site is still uploaded to Cloudflare Pages, not deployed to Vercel.
 
+## CoinGecko Long Tail hackathon (Trading track)
+
+Work built from 1 Dec 2026 onward is listed in [CHANGELOG.md](CHANGELOG.md); `git log` carries the real commit dates. The screener and token pages existed before; the CoinGecko data layer and the premium tracker are the new engine.
+
+### How CoinGecko API is used
+- Server-side proxy under `src/app/api/cg/*` (edge runtime, Cloudflare Cache API, 300s for prices and 3600s for RWAs):
+  - `/api/cg/rwa?asset_type=stock` -> `rwas/markets`; `/api/cg/rwa/[id]` -> `rwas/{id}?tokens=true&tokenized_market_data=true`
+  - `/api/cg/token-price?mints=` -> `simple/token_price/solana` (price, market cap, 24h volume, 24h change, last updated)
+  - `/api/cg/markets?category=` -> `coins/markets` for `xstocks-ecosystem`, `ondo-tokenized-assets`, `securitize-ecosystem`
+- `/premium` and `/api/premium` use the category markets endpoint as the token price in the premium calculation.
+- The token page CoinGecko panel shows price, volume, market cap, last updated and the premium. Every CoinGecko-backed view carries "Data by Coingecko API" with a link to coingecko.com/en/api.
+- The key is read from Cloudflare env at runtime (`COINGECKO_API_KEY`, `COINGECKO_API_TIER=demo|pro`) and never reaches the browser. With no key it falls back to keyless public calls (about 5 calls/min, 1 address per call), so everything is cached and a stale copy is served on 429.
+
+### How Solana is used
+- Every token is an SPL token mint on Solana mainnet (xStocks, Ondo, Securitize and others); mints are the lookup key for CoinGecko `token_price/solana` and for Jupiter prices.
+- Jupiter provides on-chain prices; Kamino Lend reserves are read for collateral data; Helius RPC (server-side) resolves token metadata.
+
+### Premium tracker
+premium % = (token price / share reference - 1) x 100, shown for the CoinGecko price and the Jupiter price. Reference price: Jupiter's underlying share price. Pyth's equity feed ids (`src/lib/pyth-equity-feeds.ts`, `npm run gen:pyth`) are used for market-session labels; Pyth Hermes price endpoints now return 401 without auth, and the on-chain push-oracle accounts are stale, so a Pyth price reference is (planned). Tokens with no CoinGecko price or no reference are skipped and counted, never estimated.
+
+### Setup
+```bash
+git clone https://github.com/milysecond/stocks-on-solana && cd stocks-on-solana
+npm ci
+cp .env.example .env.local   # names only in the example; fill your own values
+npm run dev
+```
+Production secrets: `wrangler pages secret put COINGECKO_API_KEY --project-name=stocks-on-solana` (also `COINGECKO_API_TIER`, `HELIUS_API_KEY`, `JUPITER_API_KEY`, `JWT_SECRET`).
+
+Still (planned): history of premiums, threshold alerts, weekend view, 2-4 screenshots, demo video.
+
 ## Architecture
 
 - API routes and token pages use the Edge runtime. Sessions are HMAC-SHA256 JWTs in an HttpOnly cookie (30 days). Magic links expire in 15 minutes. No database

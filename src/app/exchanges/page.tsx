@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
+import ShareButtons from '@/components/ShareButtons';
 import { ListingHoursLine } from '@/components/MarketHours';
 import { LEAP_REFERRAL_URL, getXStocksPointsUrl } from '@/lib/tokens';
 import {
@@ -276,6 +277,10 @@ export default function ExchangesPage() {
           regular cash-session hours and Open/Closed status, see{' '}
           <a href="/markets" style={{ color: '#ffb000', textDecoration: 'none' }}>Markets</a>.
         </p>
+        <ShareButtons
+          url="https://stocksonsolana.com/exchanges"
+          title="Exchanges - Trade Stocks on Solana Worldwide"
+        />
 
         {/* Jump nav */}
         <div style={jumpRow}>

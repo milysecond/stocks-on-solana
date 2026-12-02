@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
+import ShareButtons from '@/components/ShareButtons';
 
 const shell: CSSProperties = {
   minHeight: '100vh',
@@ -62,12 +63,13 @@ export function PageShell({
           {title}
         </h1>
         {subtitle ? (
-          <p style={{ fontSize: 14, color: '#888', lineHeight: 1.6, marginBottom: 40, maxWidth: 560 }}>
+          <p style={{ fontSize: 14, color: '#888', lineHeight: 1.6, marginBottom: 16, maxWidth: 560 }}>
             {subtitle}
           </p>
         ) : (
-          <div style={{ marginBottom: 32 }} />
+          <div style={{ marginBottom: 16 }} />
         )}
+        <ShareButtons title={title} />
 
         {children}
 

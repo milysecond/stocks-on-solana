@@ -1,13 +1,14 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import ShareButtons, { tokenShareText } from '@/components/ShareButtons';
 import LoadingOrb from '@/components/LoadingOrb';
 import CoinGeckoChart, { coinGeckoCoinUrl } from '@/components/CoinGeckoChart';
 import TradingViewChart, { toTradingViewSymbol } from '@/components/TradingViewChart';
 import { geckoTerminalPoolEmbed, geckoTerminalPoolUrl, geckoTerminalTokenUrl } from '@/lib/coingecko-urls';
 import { ListingHoursLine } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
-import { LEAP_REFERRAL_URL } from '@/lib/tokens';
+import { LEAP_REFERRAL_URL, getTokenPageUrl } from '@/lib/tokens';
 import { formatApy, formatLtv, formatUsd, type KaminoReserve } from '@/lib/kamino';
 import type { ListingVenue, QuoteCurrency } from '@/lib/tokens';
 import { SECURITIZE_STRUCTURE, securitizeHasPublicChart } from '@/lib/securitize';
@@ -355,6 +356,11 @@ export default function TokenDetailClient(props: TokenDetailProps) {
               {venue === 'LSE' ? ' · LSE' : ''}
             </a>
           </div>
+          <ShareButtons
+            url={getTokenPageUrl({ symbol, mint })}
+            text={tokenShareText(symbol, name)}
+            variant="inline"
+          />
           {venue === 'LSE' ? (
             <div style={{ marginTop: 10 }}>
               <ListingHoursLine venue="LSE" />

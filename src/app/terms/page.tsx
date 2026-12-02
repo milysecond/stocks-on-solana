@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import ShareButtons from '@/components/ShareButtons';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -24,7 +25,8 @@ export default function TermsPage() {
           <a href="/" style={{ color: '#ffb000', fontSize: 12, letterSpacing: 2, textDecoration: 'none' }}>← BACK</a>
         </div>
         <h1 style={{ color: '#ffb000', fontSize: 22, letterSpacing: 4, marginBottom: 8 }}>TERMS OF SERVICE</h1>
-        <p style={{ color: '#555', fontSize: 12, letterSpacing: 2, marginBottom: 48 }}>Last updated: February 28, 2026</p>
+        <p style={{ color: '#555', fontSize: 12, letterSpacing: 2, marginBottom: 16 }}>Last updated: February 28, 2026</p>
+        <ShareButtons url="https://stocksonsolana.com/terms" title="Terms of Service" />
 
         {[
           {

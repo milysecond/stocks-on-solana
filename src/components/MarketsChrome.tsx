@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import Link from 'next/link';
+import ShareButtons from '@/components/ShareButtons';
 import { HOLIDAY_NOTE } from '@/lib/markets';
 
 export const marketsPage: CSSProperties = {
@@ -69,7 +70,8 @@ export function MarketsShell({
           {backLabel}
         </Link>
         <h1 style={h1}>{title}</h1>
-        {subtitle ? <div style={lead}>{subtitle}</div> : <div style={{ marginBottom: 24 }} />}
+        {subtitle ? <div style={lead}>{subtitle}</div> : <div style={{ marginBottom: 16 }} />}
+        <ShareButtons title={title} />
         {children}
         <p
           style={{

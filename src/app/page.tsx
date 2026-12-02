@@ -8,7 +8,8 @@ import { ALL_TOKENS, StockToken, getBackpackTradeUrl, getJupiterTradeUrl, getSto
 import { getSunriseHomeUrl, getSunriseTradeUrl } from '@/lib/sunrise';
 import { ListingHoursLine, MarketStatusItem } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
-import { SITE_DESCRIPTION } from '@/lib/seo';
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
+import ShareButtons from '@/components/ShareButtons';
 import LoadingOrb from '@/components/LoadingOrb';
 import CreditStrip from '@/components/CreditStrip';
 
@@ -2107,6 +2108,7 @@ function HomeInner() {
             )}
           </div>
         </header>
+        <ShareButtons url={SITE_URL} title={SITE_TITLE} variant="home" />
 
         {/* Welcome Modal — first-time visitors */}
         {showWelcome && (

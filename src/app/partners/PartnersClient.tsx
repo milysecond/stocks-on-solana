@@ -1,5 +1,6 @@
 'use client';
 
+import ShareButtons from '@/components/ShareButtons';
 import { LEAP_REFERRAL_URL, getXStocksPointsUrl } from '@/lib/tokens';
 import { getSunriseHomeUrl } from '@/lib/sunrise';
 
@@ -89,9 +90,10 @@ export default function PartnersClient() {
         <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: 1, marginTop: 28, marginBottom: 8, background: 'linear-gradient(135deg, #f8f700 0%, #fbae17 45%, #7f47dd 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
           Partners
         </h1>
-        <p style={{ fontSize: 14, color: '#888', letterSpacing: 0.2, marginBottom: 40 }}>
+        <p style={{ fontSize: 14, color: '#888', letterSpacing: 0.2, marginBottom: 16 }}>
           The ecosystem powering Stocks on Solana.
         </p>
+        <ShareButtons url="https://stocksonsolana.com/partners" title="Partners" />
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {partners.map(p => (

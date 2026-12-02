@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import Script from 'next/script';
+import CreditStrip from '@/components/CreditStrip';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_TWITTER_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import './globals.css';
 
@@ -102,9 +103,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body
         style={{
           fontFamily: 'var(--font-sans), "Space Grotesk", system-ui, sans-serif',
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          background: '#0a0a0a',
+          margin: 0,
         }}
       >
-        {children}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>
+        <CreditStrip as="footer" />
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
           strategy="afterInteractive"

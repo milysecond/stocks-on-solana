@@ -5,13 +5,13 @@ import { notFound } from 'next/navigation';
 import { MarketsShell } from '@/components/MarketsChrome';
 import { getCountry } from '@/lib/markets';
 import { BROKER_PARTNERS, computeCoverage, exchangesForCountry } from '@/lib/markets-coverage';
-import { fetchScreenerBundle } from '@/lib/discover-tokens';
-import { ALL_TOKENS, getTokenPagePath } from '@/lib/tokens';
+import { loadMarketTokens } from '@/lib/markets-data';
+import { getTokenPagePath } from '@/lib/tokens';
 import { ExchangeCard, type BoardExchange } from '../MarketsBoard';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
-export const revalidate = 3600;
+export const fetchCache = 'force-no-store';
 
 type Params = { country: string };
 
@@ -48,13 +48,7 @@ export default async function CountryMarketsPage({ params }: { params: Promise<P
   const info = getCountry(country);
   if (!info) notFound();
 
-  let tokens = ALL_TOKENS;
-  try {
-    const bundle = await fetchScreenerBundle();
-    if (bundle.tokens.length) tokens = bundle.tokens;
-  } catch {
-    // static fallback
-  }
+  const tokens = await loadMarketTokens();
   const coverage = computeCoverage(tokens);
   const countryCov = coverage.byCountry[info.code];
   const exchanges: BoardExchange[] = exchangesForCountry(info.code).map((ex) => {

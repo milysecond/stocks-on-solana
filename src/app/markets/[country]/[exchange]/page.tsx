@@ -11,13 +11,13 @@ import {
   tradingDaysLabel,
 } from '@/lib/markets';
 import { computeCoverage } from '@/lib/markets-coverage';
-import { fetchScreenerBundle } from '@/lib/discover-tokens';
-import { ALL_TOKENS, getTokenPagePath } from '@/lib/tokens';
+import { loadMarketTokens } from '@/lib/markets-data';
+import { getTokenPagePath } from '@/lib/tokens';
 import { CoverageChip } from '../../MarketsBoard';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
-export const revalidate = 3600;
+export const fetchCache = 'force-no-store';
 
 type Params = { country: string; exchange: string };
 
@@ -55,13 +55,7 @@ export default async function ExchangePage({ params }: { params: Promise<Params>
   if (!ex || ex.countryCode !== country.toLowerCase()) notFound();
   const countryInfo = getCountry(ex.countryCode);
 
-  let tokens = ALL_TOKENS;
-  try {
-    const bundle = await fetchScreenerBundle();
-    if (bundle.tokens.length) tokens = bundle.tokens;
-  } catch {
-    // static fallback
-  }
+  const tokens = await loadMarketTokens();
   const cov = computeCoverage(tokens).byExchange[ex.id];
 
   return (

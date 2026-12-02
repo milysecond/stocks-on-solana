@@ -13,6 +13,7 @@ import { resolveToken, tokenShareUrl } from '@/lib/resolve-token';
 import { fetchScreenerPrices } from '@/lib/discover-tokens';
 import TokenDetailClient from '@/components/TokenDetailClient';
 import { getCoinGeckoRef } from '@/lib/coingecko';
+import { fetchKaminoEquityReserves, findKaminoReserve } from '@/lib/kamino';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -74,6 +75,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
   const backpackUrl = getBackpackTradeUrl(token);
   const gecko = getCoinGeckoRef(token.mint);
   const sunriseUrl = getSunriseTradeUrl(token);
+  const kamino = findKaminoReserve(await fetchKaminoEquityReserves(), token.mint);
   const underlying =
     token.company || token.symbol.replace(/pre$/i, '').replace(/on$/i, '').replace(/x$/i, '').toUpperCase();
 
@@ -169,6 +171,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
           screenerUrl={screenerUrl}
           coingeckoId={gecko.coinId}
           geckoPool={gecko.pool}
+          kamino={kamino}
           initial={initial}
         />
 

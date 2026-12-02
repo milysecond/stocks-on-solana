@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation';
 import { MarketsShell } from '@/components/MarketsChrome';
 import { ExchangeHours, MarketStatusBadge, ViewerClock } from '@/components/MarketSession';
 import {
-  EXCHANGES,
   formatHm,
   getCountry,
   getExchange,
@@ -22,9 +21,6 @@ export const revalidate = 3600;
 
 type Params = { country: string; exchange: string };
 
-export function generateStaticParams() {
-  return EXCHANGES.map((ex) => ({ country: ex.countryCode, exchange: ex.id }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { country, exchange } = await params;

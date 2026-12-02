@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { MarketsShell } from '@/components/MarketsChrome';
-import { getCountries, getCountry } from '@/lib/markets';
+import { getCountry } from '@/lib/markets';
 import { BROKER_PARTNERS, computeCoverage, exchangesForCountry } from '@/lib/markets-coverage';
 import { fetchScreenerBundle } from '@/lib/discover-tokens';
 import { ALL_TOKENS, getTokenPagePath } from '@/lib/tokens';
@@ -15,9 +15,6 @@ export const revalidate = 3600;
 
 type Params = { country: string };
 
-export function generateStaticParams() {
-  return getCountries().map((c) => ({ country: c.code }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { country } = await params;

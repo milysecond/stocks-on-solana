@@ -887,11 +887,9 @@ function HomeInner() {
   useEffect(() => {
     const fetchSol = async () => {
       try {
-        const res = await fetch('https://api.jup.ag/price/v3?ids=So11111111111111111111111111111111111111112', {
-          headers: { 'x-api-key': '3309da44-211b-4acb-9d31-c36fb54d9459' }
-        });
+        const res = await fetch('/api/sol-price');
         const d = await res.json();
-        const p = d?.['So11111111111111111111111111111111111111112']?.usdPrice;
+        const p = d?.usdPrice;
         if (p) setSolPrice(parseFloat(p));
       } catch { /* silent */ }
     };

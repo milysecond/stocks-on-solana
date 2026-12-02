@@ -1,6 +1,11 @@
 // Pure Web Crypto — works on Edge and Node.js runtimes
 
-const SECRET = process.env.JWT_SECRET || 'stocks-on-solana-secret-2026';
+// Fail closed: no fallback secret. JWT_SECRET is a Cloudflare Pages secret.
+function getSecret(): string {
+  const s = process.env.JWT_SECRET;
+  if (!s) throw new Error('JWT_SECRET is not set');
+  return s;
+}
 
 function b64url(input: ArrayBuffer | Uint8Array | string): string {
   let bytes: Uint8Array;
@@ -25,7 +30,7 @@ function b64urlDecode(s: string): ArrayBuffer {
 
 async function hmacKey(usage: 'sign' | 'verify') {
   return crypto.subtle.importKey(
-    'raw', new TextEncoder().encode(SECRET),
+    'raw', new TextEncoder().encode(getSecret()),
     { name: 'HMAC', hash: 'SHA-256' }, false, [usage]
   );
 }

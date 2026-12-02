@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import {
   ALL_TOKENS,
   getBackpackTradeUrl,
+  getJupiterPerpsUrl,
   getJupiterTradeUrl,
   getStonkScreenerUrl,
   getXStocksTradeUrl,
@@ -72,6 +73,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
   const tokenUrl = tokenShareUrl(token);
   const screenerUrl = `/?t=${encodeURIComponent(token.symbol)}&mint=${encodeURIComponent(token.mint)}`;
   const jupUrl = getJupiterTradeUrl(token);
+  const perpsUrl = getJupiterPerpsUrl(token);
   const stonkUrl = getStonkScreenerUrl(token);
   const xstocksUrl = getXStocksTradeUrl(token);
   const backpackUrl = getBackpackTradeUrl(token);
@@ -167,6 +169,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
           quoteCurrency={token.quoteCurrency}
           venue={token.venue}
           jupUrl={jupUrl}
+          perpsUrl={perpsUrl}
           stonkUrl={stonkUrl}
           xstocksUrl={xstocksUrl}
           backpackUrl={backpackUrl}

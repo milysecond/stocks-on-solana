@@ -24,6 +24,8 @@ export type TokenDetailProps = {
   quoteCurrency?: QuoteCurrency;
   venue?: ListingVenue;
   jupUrl: string;
+  /** Jupiter Perps market link, only when a live market exists. */
+  perpsUrl?: string | null;
   stonkUrl: string;
   xstocksUrl: string | null;
   backpackUrl: string | null;
@@ -93,6 +95,7 @@ export default function TokenDetailClient(props: TokenDetailProps) {
     quoteCurrency,
     venue,
     jupUrl,
+    perpsUrl = null,
     stonkUrl,
     xstocksUrl,
     backpackUrl,
@@ -691,6 +694,19 @@ export default function TokenDetailClient(props: TokenDetailProps) {
             <img src="/partners/jupiter.png" alt="" width={20} height={20} />
             Jupiter
           </a>
+          {perpsUrl && (
+            <a
+              href={perpsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={tradeBtn('#ffb000')}
+              title="Leveraged perpetual on Jupiter Perps (Beta). Price exposure only, no shares."
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/partners/jupiter.png" alt="" width={20} height={20} />
+              Perps
+            </a>
+          )}
           <a href={stonkUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#ccff00')}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/partners/stonkscreener.png" alt="" width={20} height={20} />

@@ -10,6 +10,7 @@ import { formatMoney } from '@/lib/money';
 import { LEAP_REFERRAL_URL } from '@/lib/tokens';
 import { formatApy, formatLtv, formatUsd, type KaminoReserve } from '@/lib/kamino';
 import type { ListingVenue, QuoteCurrency } from '@/lib/tokens';
+import { SECURITIZE_STRUCTURE, securitizeHasPublicChart } from '@/lib/securitize';
 
 export type TokenDetailProps = {
   symbol: string;
@@ -26,6 +27,7 @@ export type TokenDetailProps = {
   xstocksUrl: string | null;
   backpackUrl: string | null;
   sunriseUrl: string | null;
+  securitizeUrl: string | null;
   screenerUrl: string;
   /** CoinGecko coin id from the static build map, if listed */
   coingeckoId?: string | null;
@@ -52,6 +54,7 @@ const PROVIDER_LOGO: Record<string, string> = {
   xStocks: '/partners/xstocks.png',
   Ondo: '/partners/ondo.png',
   PreStocks: '/partners/prestocks.png',
+  Securitize: '/partners/securitize.png',
 };
 
 const PROVIDER_COLOR: Record<string, string> = {
@@ -60,6 +63,7 @@ const PROVIDER_COLOR: Record<string, string> = {
   xStocks: '#00c2ff',
   Ondo: '#6c5ce7',
   PreStocks: '#a855f7',
+  Securitize: '#4f8cff',
 };
 
 function fmt(n: number | null | undefined, d = 2) {
@@ -92,6 +96,7 @@ export default function TokenDetailClient(props: TokenDetailProps) {
     xstocksUrl,
     backpackUrl,
     sunriseUrl,
+    securitizeUrl = null,
     screenerUrl,
     kamino = null,
     initial,
@@ -107,16 +112,21 @@ export default function TokenDetailClient(props: TokenDetailProps) {
   const [underlyingMcap, setUnderlyingMcap] = useState<number | null>(initial?.underlyingMcap ?? null);
   const [icon, setIcon] = useState<string | null>(initial?.icon ?? null);
   const [copied, setCopied] = useState(false);
+  const [priceReady, setPriceReady] = useState(props.provider === 'Securitize' || initial?.price != null);
   const coingeckoId = props.coingeckoId ?? null;
   const geckoPool = props.geckoPool ?? null;
   // TradingView is the fallback when CoinGecko/GeckoTerminal have no listing.
-  const tvSymbol = underlying ? toTradingViewSymbol(underlying, venue) : null;
+  // Skip names with no reliable public cash chart (e.g. SpaceX / SPCX).
+  const tvSymbol =
+    underlying && (provider !== 'Securitize' || securitizeHasPublicChart(underlying))
+      ? toTradingViewSymbol(underlying, venue)
+      : null;
   const hasGecko = !!(coingeckoId || geckoPool);
   const chartTabs = (
     [
       ['coingecko', 'COINGECKO', !!coingeckoId],
       ['pool', 'GECKOTERMINAL', !!geckoPool],
-      ['tv', 'TRADINGVIEW', !hasGecko && !!tvSymbol],
+      ['tv', 'TRADINGVIEW', !!tvSymbol && (!hasGecko || provider === 'Securitize')],
       ['dex', 'DEX', hasGecko],
     ] as const
   ).filter(([, , ok]) => ok);
@@ -148,7 +158,9 @@ export default function TokenDetailClient(props: TokenDetailProps) {
           }
         >;
         const row = data[mint];
-        if (!row || dead) return;
+        if (dead) return;
+        setPriceReady(true);
+        if (!row) return;
         if (row.price != null) setPrice(row.price);
         if (row.change24h != null) setChange24h(row.change24h);
         if (row.volume24h != null) setVolume24h(row.volume24h);
@@ -309,6 +321,11 @@ export default function TokenDetailClient(props: TokenDetailProps) {
               ) : null}
               {provider.toUpperCase()}
             </span>
+            {provider === 'Securitize' ? (
+              <span style={{ fontSize: 10, color: '#9ab4e8', letterSpacing: 1.2, border: '1px solid #4f8cff44', borderRadius: 999, padding: '5px 10px' }}>
+                {SECURITIZE_STRUCTURE}
+              </span>
+            ) : null}
             {sector ? (
               <span style={{ fontSize: 11, color: '#666', letterSpacing: 2 }}>{sector.toUpperCase()}</span>
             ) : null}
@@ -374,8 +391,23 @@ export default function TokenDetailClient(props: TokenDetailProps) {
               alignItems: 'center',
             }}
           >
-            {price == null ? <LoadingOrb state="searching" size={64} /> : fmt(price)}
+            {price == null ? (priceReady ? '—' : <LoadingOrb state="searching" size={64} />) : fmt(price)}
           </div>
+          {provider === 'Securitize' ? (
+            <div style={{ fontSize: 11, color: '#888', marginTop: 8, letterSpacing: 0.4, maxWidth: 280, lineHeight: 1.45 }}>
+              {price == null
+                ? 'No public on-chain mark yet. Price via Securitize — '
+                : 'Price via Securitize — '}
+              {securitizeUrl ? (
+                <a href={securitizeUrl} target="_blank" rel="noopener noreferrer" style={{ color: '#4f8cff' }}>
+                  official market ↗
+                </a>
+              ) : (
+                'official market'
+              )}
+              . Underlying chart below when a public listing exists.
+            </div>
+          ) : null}
         </div>
 
         <div
@@ -641,6 +673,13 @@ export default function TokenDetailClient(props: TokenDetailProps) {
       <div style={{ marginBottom: 32 }}>
         <h2 style={{ fontSize: 13, letterSpacing: 2, color: '#ffb000', margin: '0 0 12px' }}>TRADE</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {securitizeUrl && (
+            <a href={securitizeUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#4f8cff')}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/partners/securitize.png" alt="" width={20} height={20} />
+              Securitize
+            </a>
+          )}
           <a href={jupUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#c7f284')}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/partners/jupiter.png" alt="" width={20} height={20} />
@@ -767,9 +806,10 @@ export default function TokenDetailClient(props: TokenDetailProps) {
         <h2 style={{ fontSize: 13, letterSpacing: 2, color: '#ffb000', margin: '0 0 12px' }}>ABOUT</h2>
         <p style={{ fontSize: 14, color: '#aaa', lineHeight: 1.7, margin: 0 }}>
           <strong style={{ color: '#e8e8e8' }}>{symbol}</strong> is a tokenized stock representing{' '}
-          <strong style={{ color: '#e8e8e8' }}>{name}</strong> ({underlying}), issued via {provider} and
-          tradeable 24/7 on Solana. Compare the on-chain mark with the real-world stock quote above to spot
-          premiums or discounts. Copy the CA to trade in any Solana wallet or DEX.
+          <strong style={{ color: '#e8e8e8' }}>{name}</strong> ({underlying}), issued via {provider}
+          {provider === 'Securitize'
+            ? '. These are security entitlements, backed 1:1 by the underlying share, offered through Securitize Markets (KYC / eligibility required) and settled in USDC on Solana.'
+            : ' and tradeable 24/7 on Solana. Compare the on-chain mark with the real-world stock quote above to spot premiums or discounts. Copy the CA to trade in any Solana wallet or DEX.'}
         </p>
       </section>
 

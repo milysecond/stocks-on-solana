@@ -1,4 +1,5 @@
 import { XSTOCKS_UK } from './xstocks-uk';
+import { SECURITIZE_TOKENS } from './securitize';
 
 export type TokenProvider =
   | 'xStocks'
@@ -8,6 +9,7 @@ export type TokenProvider =
   | 'Shift'
   | 'Tessera'
   | 'Superstate'
+  | 'Securitize'
   | 'Backpack'     // legacy alias — prefer Sunrise
   | 'Other';
 
@@ -541,4 +543,6 @@ export function getTokenPageUrl(token: { symbol: string; mint?: string }): strin
 // ─── Combined ──────────────────────────────────────────────────────────────────
 
 // Remove placeholder tokens with empty mints. UK xStocks sit with the other xStocks.
-export const ALL_TOKENS = [...XSTOCKS, ...XSTOCKS_UK, ...PRESTOCKS, ...ONDO_TOKENS, ...BACKPACK_TOKENS].filter(t => t.mint !== '');
+export const ALL_TOKENS = [...XSTOCKS, ...XSTOCKS_UK, ...PRESTOCKS, ...ONDO_TOKENS, ...BACKPACK_TOKENS, ...SECURITIZE_TOKENS].filter(t => t.mint !== '');
+
+export { getSecuritizeTradeUrl, SECURITIZE_STRUCTURE } from './securitize';

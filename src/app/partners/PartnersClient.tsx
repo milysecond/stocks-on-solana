@@ -47,6 +47,13 @@ const partners = [
     color: '#e44710',
   },
   {
+    name: 'Securitize',
+    description: 'Regulated tokenized U.S. equities on Solana — security entitlements, KYC, USDC settlement, official trading at stocks.securitize.io.',
+    url: 'https://stocks.securitize.io/',
+    logo: '/partners/securitize.png',
+    color: '#4f8cff',
+  },
+  {
     name: 'Ondo',
     description: 'Tokenized stocks and funds on Solana via Ondo Global Markets.',
     url: 'https://ondo.finance',

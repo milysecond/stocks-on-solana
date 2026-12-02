@@ -3,6 +3,7 @@ import { fetchScreenerBundle } from '@/lib/discover-tokens';
 import { ALL_TOKENS } from '@/lib/tokens';
 import { tokenShareUrl } from '@/lib/resolve-token';
 import { XSTOCKS_UK } from '@/lib/xstocks-uk';
+import { SECURITIZE_TOKENS } from '@/lib/securitize';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -45,8 +46,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (tokenPages.length >= TOP_N) break;
   }
 
-  // Every verified LSE xStock, even when 24h volume is too thin for the top 200.
-  for (const t of XSTOCKS_UK) {
+  // Every verified LSE xStock and Securitize Stock, even when volume is too thin for the top 200.
+  for (const t of [...XSTOCKS_UK, ...SECURITIZE_TOKENS]) {
     const slug = t.symbol.toLowerCase();
     if (seen.has(slug)) continue;
     seen.add(slug);

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { computePremiums } from '@/lib/premium';
 import PremiumTable from '@/components/PremiumTable';
+import ShareButtons from '@/components/ShareButtons';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -9,6 +10,19 @@ export const metadata: Metadata = {
   title: 'Premium / discount tracker - tokenized stocks on Solana',
   description: 'How far each tokenized stock on Solana trades above or below its real share price. xStocks, Ondo and Securitize. Token prices from the CoinGecko API.',
   alternates: { canonical: 'https://stocksonsolana.com/premium' },
+  openGraph: {
+    title: 'Premium / discount tracker - Stocks on Solana',
+    description: 'How far each tokenized stock on Solana trades above or below its real share price.',
+    url: 'https://stocksonsolana.com/premium',
+    siteName: 'Stocks on Solana',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Premium / discount tracker - Stocks on Solana',
+    description: 'How far each tokenized stock on Solana trades above or below its real share price.',
+    site: '@StocksOnSolana',
+  },
 };
 
 export default async function PremiumPage() {
@@ -22,6 +36,10 @@ export default async function PremiumPage() {
           Premium % = (token price / share reference price − 1) × 100. Token price is from the CoinGecko API; Jupiter&apos;s on-chain price is shown as a second column.
           Outside US trading hours the reference is the last print, so a premium then reflects weekend or after-hours pricing, not a mispricing.
         </p>
+        <ShareButtons
+          url="https://stocksonsolana.com/premium"
+          title="Premium / discount tracker - tokenized stocks on Solana"
+        />
         <p style={{ color: '#777', fontSize: 12 }}>
           Showing {r.rows.length} of {r.eligible} tokens. Skipped {r.skipped.total}: {r.skipped.noCoinGeckoId} not on CoinGecko, {r.skipped.noCoinGeckoPrice} no CoinGecko price, {r.skipped.noReference} no share reference, {r.skipped.nonUsd} non-USD listings.
           {r.cgStatus !== 'ok' && ` CoinGecko status: ${r.cgStatus} (rate limits apply; data may be partial).`}

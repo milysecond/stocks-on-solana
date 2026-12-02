@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { fetchKaminoEquityReserves, KAMINO_EQUITIES_URL } from '@/lib/kamino';
 import { fetchScreenerBundle } from '@/lib/discover-tokens';
 import CollateralTable from '@/components/CollateralTable';
+import ShareButtons from '@/components/ShareButtons';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -88,6 +89,10 @@ export default async function CollateralPage() {
           . Figures are live from the Kamino Lend API — max loan-to-value, borrow APY, and market size.
           Borrowing can be liquidated. This is not a Kamino product page and is not financial advice.
         </p>
+        <ShareButtons
+          url="https://stocksonsolana.com/collateral"
+          title="Borrow against stocks - Kamino collateral on Solana"
+        />
 
         {!rows ? (
           <p style={{ color: '#888', fontSize: 14 }}>

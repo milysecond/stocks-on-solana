@@ -1,6 +1,7 @@
 import { ALL_TOKENS, StockToken, TokenProvider } from './tokens';
 import { gbpFromUsd } from './money';
 import { XSTOCKS_UK } from './xstocks-uk';
+import { SECURITIZE_TOKENS } from './securitize';
 
 const DATAPI_BASE = 'https://datapi.jup.ag/v2/assets/stocks/24h';
 
@@ -199,10 +200,19 @@ function assetsToTokens(assets: ScreenerAsset[]): StockToken[] {
     };
   });
 
-  // Keep verified LSE xStocks on the board even if Jupiter drops them from one crawl.
+  // Keep verified LSE xStocks and official Securitize Stocks even if Jupiter omits them.
   const seen = new Set(tokens.map((t) => t.mint));
   for (const uk of XSTOCKS_UK) {
-    if (!seen.has(uk.mint)) tokens.push(uk);
+    if (!seen.has(uk.mint)) {
+      tokens.push(uk);
+      seen.add(uk.mint);
+    }
+  }
+  for (const s of SECURITIZE_TOKENS) {
+    if (!seen.has(s.mint)) {
+      tokens.push(s);
+      seen.add(s.mint);
+    }
   }
   return tokens;
 }
@@ -244,6 +254,15 @@ function assetsToPrices(assets: ScreenerAsset[], gbpUsd: number | null): Record<
       mcap: asset.mcap ?? null,
       underlyingMcap: asset.stockData?.mcap ?? null,
     };
+  }
+  // Mark Securitize mints as loaded even when Jupiter has no USD mark (do not invent prices).
+  const empty: PriceEntry = {
+    price: null, change24h: null, volume24h: null, liquidity: null,
+    stockPrice: null, stockPriceLocal: null, quoteCurrency: 'USD',
+    mcap: null, underlyingMcap: null,
+  };
+  for (const s of SECURITIZE_TOKENS) {
+    if (!(s.mint in priceMap)) priceMap[s.mint] = { ...empty };
   }
   return priceMap;
 }

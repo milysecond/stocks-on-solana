@@ -13,7 +13,7 @@ import { getSunriseHomeUrl, getSunriseTokensUrl } from '@/lib/sunrise';
 export const metadata: Metadata = {
   title: 'Exchanges - Trade Stocks on Solana Worldwide',
   description:
-    'Every venue to trade tokenized stocks on Solana - Jupiter, Backpack, xStocks - plus the world equity exchanges those assets track (NYSE, NASDAQ, LSE, TSE, HKEX and more).',
+    'Every venue to trade tokenized stocks on Solana - Jupiter, Backpack, xStocks, Securitize - plus the world equity exchanges those assets track (NYSE, NASDAQ, LSE, TSE, HKEX and more).',
   alternates: { canonical: 'https://stocksonsolana.com/exchanges' },
   openGraph: {
     title: 'Exchanges - Stocks on Solana',
@@ -108,6 +108,15 @@ const SOLANA_VENUES: Venue[] = [
     sponsored: true,
   },
   {
+    name: 'Securitize Stocks',
+    kind: 'solana',
+    blurb: 'Official venue for Securitize tokenized U.S. stocks on Solana. Security entitlements, KYC, USDC settlement.',
+    url: 'https://stocks.securitize.io/',
+    logo: '/partners/securitize.png',
+    color: '#4f8cff',
+    tag: 'SECURITIZE ATS',
+  },
+  {
     name: 'Raydium',
     kind: 'solana',
     blurb: 'Solana AMM — many tokenized stock pools route through Raydium liquidity.',
@@ -177,6 +186,15 @@ const ISSUERS: Venue[] = [
     url: 'https://prestocks.com',
     logo: '/partners/prestocks.png',
     color: '#a855f7',
+    tag: 'ISSUER',
+  },
+  {
+    name: 'Securitize',
+    kind: 'issuer',
+    blurb: 'Tokenized U.S. equities as security entitlements on Solana, traded through Securitize Markets with Jump liquidity and USDC settlement.',
+    url: 'https://stocks.securitize.io/',
+    logo: '/partners/securitize.png',
+    color: '#4f8cff',
     tag: 'ISSUER',
   },
   {

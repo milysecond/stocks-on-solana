@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { SECURITIZE_BY_MINT } from '@/lib/securitize';
 
 export const runtime = 'edge';
 
@@ -42,6 +43,21 @@ export async function GET(req: NextRequest) {
   });
 
   if (!mint) return svgResponse();
+
+  // Official Securitize token icons from the public feed
+  const securitize = SECURITIZE_BY_MINT.get(mint);
+  if (securitize?.icon) {
+    try {
+      const res = await fetch(securitize.icon, { signal: AbortSignal.timeout(4000) });
+      if (res.ok) {
+        const buf = await res.arrayBuffer();
+        const ct = res.headers.get('Content-Type') || 'image/png';
+        return new NextResponse(buf, {
+          headers: { 'Content-Type': ct, 'Cache-Control': 'public, max-age=604800, immutable' },
+        });
+      }
+    } catch { /* fall through */ }
+  }
 
   // Ondo tokens — CDN: cdn.ondo.finance
   if (mint.endsWith('ondo')) {

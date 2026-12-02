@@ -8,6 +8,7 @@ import {
   getStonkScreenerUrl,
   getXStocksTradeUrl,
 } from '@/lib/tokens';
+import { getSecuritizeTradeUrl } from '@/lib/securitize';
 import { getSunriseTradeUrl } from '@/lib/sunrise';
 import { resolveToken, tokenShareUrl } from '@/lib/resolve-token';
 import { fetchScreenerPrices } from '@/lib/discover-tokens';
@@ -75,6 +76,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
   const backpackUrl = getBackpackTradeUrl(token);
   const gecko = getCoinGeckoRef(token.mint);
   const sunriseUrl = getSunriseTradeUrl(token);
+  const securitizeUrl = getSecuritizeTradeUrl(token);
   const kamino = findKaminoReserve(await fetchKaminoEquityReserves(), token.mint);
   const underlying =
     token.company || token.symbol.replace(/pre$/i, '').replace(/on$/i, '').replace(/x$/i, '').toUpperCase();
@@ -122,7 +124,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
         priceCurrency: 'USD',
         ...(initial.price != null ? { price: initial.price } : {}),
         availability: 'https://schema.org/InStock',
-        url: jupUrl,
+        url: securitizeUrl || jupUrl,
       },
       additionalProperty: [
         { '@type': 'PropertyValue', name: 'blockchain', value: 'Solana' },
@@ -168,6 +170,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
           xstocksUrl={xstocksUrl}
           backpackUrl={backpackUrl}
           sunriseUrl={sunriseUrl}
+          securitizeUrl={securitizeUrl}
           screenerUrl={screenerUrl}
           coingeckoId={gecko.coinId}
           geckoPool={gecko.pool}

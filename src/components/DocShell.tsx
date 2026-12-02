@@ -126,6 +126,9 @@ export function PageShell({
             <Link href="/press" style={{ color: '#666', textDecoration: 'none' }}>
               PRESS
             </Link>
+            <Link href="/markets" style={{ color: '#666', textDecoration: 'none' }}>
+              MARKETS
+            </Link>
             <Link href="/exchanges" style={{ color: '#666', textDecoration: 'none' }}>
               EXCHANGES
             </Link>

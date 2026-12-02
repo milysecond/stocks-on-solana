@@ -8,7 +8,7 @@ Real-time screener for tokenized stocks on Solana.
 
 The live board is whatever Jupiter's stocks feed returns, plus the verified xStocks UK list in `src/lib/xstocks-uk.ts` and official Securitize Stocks in `src/lib/securitize.ts` (those names are not in Jupiter's stocks datapi). On 16 Nov 2026 the Jupiter feed was **2,114** tokenized stocks: **1,519 xStocks** (100 of them LSE listings), Ondo, PreStocks, Sunrise, and a handful of other issuers. **53** official Securitize Stocks on Solana are merged from Securitize's public feed.
 
-For each name you get the on-chain USD price, 24h change, liquidity, and the discount or premium versus the underlying quote. LSE names show that quote in pounds. The percent is still on-chain USD versus the USD equivalent of the London print, so it is not a GBP-versus-USD gap. The status bar clocks **NYSE** and **LSE** separately.
+For each name you get the on-chain USD price, 24h change, liquidity, and the discount or premium versus the underlying quote. LSE names show that quote in pounds. The percent is still on-chain USD versus the USD equivalent of the London print, so it is not a GBP-versus-USD gap. The status bar clocks **NYSE** and **LSE** separately. `/markets` lists regular hours for major world exchanges and which of them already have tokenized names on Solana.
 
 Issuers on the board: **xStocks**, **Ondo**, **PreStocks**, **Sunrise** (Backpack Securities), **Securitize**, and anything else Jupiter tags (Shift, Tessera, Superstate).
 
@@ -24,6 +24,7 @@ Issuers on the board: **xStocks**, **Ondo**, **PreStocks**, **Sunrise** (Backpac
 - SOL price in the status bar
 - Starred names in localStorage
 - Magic-link sign-in (HMAC session cookie, 30 days) and Resend mail
+- `/markets` — curated hours for 25+ major cash-equity exchanges (Open/Closed badges, coverage from the token list), plus country and exchange pages
 - `/exchanges`, `/partners`, `/brand`, `/press`, `/privacy`, `/terms`
 - Sitemap at `/sitemap.xml` and `robots.txt`
 - Google Analytics `G-79CB6BK271`

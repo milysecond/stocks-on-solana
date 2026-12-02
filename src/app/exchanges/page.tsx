@@ -272,11 +272,16 @@ export default function ExchangesPage() {
         <h1 style={h1}>Exchanges</h1>
         <p style={lead}>
           Where tokenized stocks trade on <strong style={{ color: '#e8e8e8' }}>Solana</strong> — and the{' '}
-          <strong style={{ color: '#e8e8e8' }}>world equity exchanges</strong> those assets track.
+          <strong style={{ color: '#e8e8e8' }}>world equity exchanges</strong> those assets track. For
+          regular cash-session hours and Open/Closed status, see{' '}
+          <a href="/markets" style={{ color: '#ffb000', textDecoration: 'none' }}>Markets</a>.
         </p>
 
         {/* Jump nav */}
         <div style={jumpRow}>
+          <a href="/markets" style={jumpChip}>
+            Market hours
+          </a>
           <a href="/collateral" style={jumpChip}>
             Kamino collateral
           </a>

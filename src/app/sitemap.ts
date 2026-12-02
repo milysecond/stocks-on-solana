@@ -4,6 +4,7 @@ import { ALL_TOKENS } from '@/lib/tokens';
 import { tokenShareUrl } from '@/lib/resolve-token';
 import { XSTOCKS_UK } from '@/lib/xstocks-uk';
 import { SECURITIZE_TOKENS } from '@/lib/securitize';
+import { EXCHANGES, getCountries } from '@/lib/markets';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -61,6 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, lastModified: now, changeFrequency: 'hourly', priority: 1 },
+    { url: `${BASE}/markets`, lastModified: now, changeFrequency: 'hourly', priority: 0.8 },
     { url: `${BASE}/exchanges`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${BASE}/collateral`, lastModified: now, changeFrequency: 'hourly', priority: 0.7 },
     { url: `${BASE}/partners`, lastModified: now, changeFrequency: 'weekly', priority: 0.5 },
@@ -70,5 +72,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/terms`, lastModified: now, changeFrequency: 'monthly', priority: 0.2 },
   ];
 
-  return [...staticPages, ...tokenPages];
+  const marketPages: MetadataRoute.Sitemap = [
+    ...getCountries().map((c) => ({
+      url: `${BASE}/markets/${c.code}`,
+      lastModified: now,
+      changeFrequency: 'daily' as const,
+      priority: 0.6,
+    })),
+    ...EXCHANGES.map((ex) => ({
+      url: `${BASE}/markets/${ex.countryCode}/${ex.id}`,
+      lastModified: now,
+      changeFrequency: 'daily' as const,
+      priority: 0.5,
+    })),
+  ];
+
+  return [...staticPages, ...marketPages, ...tokenPages];
 }

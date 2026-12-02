@@ -44,7 +44,7 @@ Issuers on the board: **xStocks**, **Ondo**, **PreStocks**, **Sunrise** (Backpac
 - `stocks-on-solana.pages.dev` is the same Pages project and sends `noindex`
 - `stocks-on-solana.vercel.app` is a dead deployment. This app is not hosted on Vercel
 
-GitHub Actions workflow "Deploy to Cloudflare Pages" runs on push to `main`, but it has been failing on a Cloudflare billing lock. Production updates are manual `wrangler pages deploy` uploads of this same project. Do not treat a green Action as the source of what is live.
+The old GitHub Actions workflow that deployed to Cloudflare Pages has been removed. It was failing on a Cloudflare billing lock and is no longer used. Production updates are manual `wrangler pages deploy` uploads of this same project.
 
 ## Development
 
@@ -69,7 +69,7 @@ The screener itself reads public Jupiter endpoints and does not need those keys.
 
 ## Deploy
 
-Manual upload to the Cloudflare Pages project `stocks-on-solana` (same steps as `.github/workflows/deploy.yml`):
+Manual upload to the Cloudflare Pages project `stocks-on-solana`:
 
 ```bash
 npm ci

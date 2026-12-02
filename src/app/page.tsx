@@ -1582,11 +1582,52 @@ function HomeInner() {
           padding: 32px 28px 28px;
           animation: slideUp 0.25s ease;
           position: relative;
+          box-shadow: 0 -10px 36px rgba(255, 176, 0, 0.12), 0 12px 40px rgba(127, 71, 221, 0.08);
+        }
+        .welcome-accent {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 3px;
+          background: linear-gradient(90deg, #ffb000, #ff6a00 50%, #7f47dd);
+          z-index: 2;
+          pointer-events: none;
+        }
+        .welcome-brand {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin: 0 36px 18px 0;
+        }
+        .welcome-bull {
+          flex-shrink: 0;
+          width: 52px;
+          height: 36px;
+          object-fit: contain;
+          display: block;
+        }
+        .welcome-wordmark {
+          font-family: var(--font-sans), "Space Grotesk", system-ui, sans-serif;
+          font-weight: 700;
+          font-size: 22px;
+          letter-spacing: 0.2px;
+          color: #fff;
+          line-height: 1;
+        }
+        .welcome-wordmark span { color: #ffb000; }
+        .welcome-open {
+          background: linear-gradient(90deg, #ffb000, #ff6a00 50%, #7f47dd);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+          color: transparent;
         }
         @keyframes slideUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
         .welcome-close {
           position: absolute;
           top: 14px; right: 14px;
+          z-index: 3;
           background: #1a1a1a;
           border: 1px solid #2a2a2a;
           color: #555;
@@ -1610,7 +1651,7 @@ function HomeInner() {
           font-size: 11px;
           color: var(--amber);
           letter-spacing: 3px;
-          margin-bottom: 20px;
+          margin-bottom: 16px;
         }
         .welcome-body {
           font-size: 13px;
@@ -1640,6 +1681,13 @@ function HomeInner() {
           color: #444;
           text-align: center;
           letter-spacing: 1px;
+        }
+        @media (max-width: 480px) {
+          .welcome-modal { padding: 28px 20px 22px; }
+          .welcome-brand { gap: 10px; margin-right: 32px; }
+          .welcome-bull { width: 44px; height: 30px; }
+          .welcome-wordmark { font-size: 18px; }
+          .welcome-headline { font-size: 20px; }
         }
         .token-modal {
           background: #111;
@@ -2047,9 +2095,14 @@ function HomeInner() {
         {showWelcome && (
           <div className="welcome-overlay" onClick={e => { if (e.target === e.currentTarget) dismissWelcome(); }}>
             <div className="welcome-modal">
-              <button className="welcome-close" onClick={dismissWelcome}>✕</button>
+              <div className="welcome-accent" aria-hidden="true" />
+              <button className="welcome-close" onClick={dismissWelcome} aria-label="Close">✕</button>
+              <div className="welcome-brand">
+                <img src="/logo.svg" alt="" className="welcome-bull" width={52} height={36} />
+                <div className="welcome-wordmark">Stocks<span>On</span>Solana</div>
+              </div>
               <div className="welcome-sub">TOKENIZED EQUITY · SOLANA</div>
-              <div className="welcome-headline">Stock market closed.<br />Stonk market open.</div>
+              <div className="welcome-headline">Stock market closed.<br />Stonk market <span className="welcome-open">open.</span></div>
               <div className="welcome-body">
                 <strong>NYSE sleeps. Solana does not.</strong><br />
                 Buy Apple at 3am. Trade Tesla on a Sunday. No brokerage. No waiting for the bell.<br /><br />

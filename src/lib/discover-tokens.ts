@@ -2,6 +2,7 @@ import { ALL_TOKENS, StockToken, TokenProvider } from './tokens';
 import { gbpFromUsd } from './money';
 import { XSTOCKS_UK } from './xstocks-uk';
 import { SECURITIZE_TOKENS } from './securitize';
+import { providerFromVerifiedMint } from './issuers';
 
 const DATAPI_BASE = 'https://datapi.jup.ag/v2/assets/stocks/24h';
 
@@ -187,11 +188,17 @@ function assetsToTokens(assets: ScreenerAsset[]): StockToken[] {
   const knownMints = new Map<string, StockToken>(ALL_TOKENS.map((t) => [t.mint, t]));
   const tokens = assets.map((asset): StockToken => {
     const known = knownMints.get(asset.id);
+    const tagged = known?.provider ?? providerFromAsset(asset);
+    const verified = providerFromVerifiedMint(asset.id);
+    // Shift / Tessera / Superstate only when the mint is in the verified set.
+    const provider =
+      verified
+      ?? (tagged === 'Shift' || tagged === 'Tessera' || tagged === 'Superstate' ? 'Other' : tagged);
     return {
       mint: asset.id,
       symbol: asset.symbol || known?.symbol || '',
       name: known?.name ?? cleanName(asset.name),
-      provider: known?.provider ?? providerFromAsset(asset),
+      provider,
       sector: known?.sector ?? 'Other',
       company: known?.company,
       quoteCurrency: known?.quoteCurrency,

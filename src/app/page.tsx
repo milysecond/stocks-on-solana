@@ -13,6 +13,8 @@ import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
 import ShareButtons from '@/components/ShareButtons';
 import LoadingOrb from '@/components/LoadingOrb';
 import CreditStrip from '@/components/CreditStrip';
+import IssuerBadge from '@/components/IssuerBadge';
+import { ISSUER_COLOR, ISSUER_HOME } from '@/lib/issuers';
 
 interface PriceEntry {
   price: number;
@@ -293,7 +295,7 @@ function TokenModal({ row, onClose, onPrev, onNext, index, total, starred, toggl
             <TokenIcon symbol={row.symbol} mint={row.mint} size={44} />
             <div>
               <div className="tm-name">{row.name}</div>
-              <div className="tm-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''}</div>
+              <div className="tm-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} /></div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -562,7 +564,7 @@ function DesktopTable({ sorted, SortIcon, toggleSort, starred, toggleStar }: {
                     <TokenIcon symbol={row.symbol} mint={row.mint} size={26} />
                     <div>
                       <div className="token-name">{row.name}</div>
-                      <div className="token-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''}</div>
+                      <div className="token-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} compact /></div>
                     </div>
                   </Link>
                 </td>
@@ -1434,6 +1436,28 @@ function HomeInner() {
         .name-cell { display: flex; align-items: center; gap: 8px; }
         .token-name { font-weight: 600; color: var(--text); font-size: 12px; line-height: 1.2; }
         .token-symbol { font-size: 10px; color: var(--text-dim); line-height: 1.2; }
+        .issuer-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          margin-left: 6px;
+          font-size: 8px;
+          font-weight: 700;
+          letter-spacing: 0.8px;
+          border-radius: 999px;
+          padding: 1px 6px;
+          vertical-align: 1px;
+          white-space: nowrap;
+        }
+        .issuer-badge-compact { font-size: 8px; padding: 0 5px; }
+        .issuer-badge-lev {
+          font-weight: 600;
+          letter-spacing: 0.6px;
+          opacity: 0.9;
+          border-left: 1px solid currentColor;
+          padding-left: 5px;
+        }
+        .tm-symbol .issuer-badge { font-size: 9px; padding: 2px 7px; }
         .text-right { text-align: right; }
         .price-val { font-weight: 600; color: var(--text); }
         .change-pos { color: var(--green); }
@@ -2346,6 +2370,30 @@ function HomeInner() {
                 <span className={`sb-item sb-item-clickable${providerFilter === 'PreStocks' ? ' sb-item-active' : ''}`} onClick={() => setProviderFilter(p => p === 'PreStocks' ? null : 'PreStocks')} title="Filter PreStocks"><span className="sb-label">PRESTOCKS</span><span className="sb-value">{rows.filter(r => r.provider === 'PreStocks').length}</span></span>
                 <span className={`sb-item sb-item-clickable${providerFilter === 'Sunrise' ? ' sb-item-active' : ''}`} onClick={() => setProviderFilter(p => p === 'Sunrise' ? null : 'Sunrise')} title="Filter Sunrise (Backpack Securities)"><span className="sb-label" style={{color:'#e44710'}}>SUNRISE</span><span className="sb-value">{rows.filter(r => r.provider === 'Sunrise' || r.provider === 'Backpack').length}</span><a href={getSunriseHomeUrl()} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} title="Trade on Sunrise" style={{color:'#e44710',opacity:0.85,lineHeight:1,display:'flex',alignItems:'center'}}><img src="/partners/sunrise.png" alt="" className="partner-logo partner-logo-sm" style={{marginLeft:4}} /></a></span>
                 <span className={`sb-item sb-item-clickable${providerFilter === 'Securitize' ? ' sb-item-active' : ''}`} onClick={() => setProviderFilter(p => p === 'Securitize' ? null : 'Securitize')} title="Filter Securitize"><span className="sb-label" style={{color:'#4f8cff'}}>SECURITIZE</span><span className="sb-value">{rows.filter(r => r.provider === 'Securitize').length}</span><a href="https://stocks.securitize.io/" target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} title="Trade on Securitize" style={{color:'#4f8cff',opacity:0.9,lineHeight:1,display:'flex',alignItems:'center'}}><img src="/partners/securitize.png" alt="" className="partner-logo partner-logo-sm" style={{marginLeft:4}} /></a></span>
+                {(['Shift', 'Tessera', 'Superstate'] as const).map((issuer) => {
+                  const n = rows.filter(r => r.provider === issuer).length;
+                  if (n === 0) return null;
+                  const color = ISSUER_COLOR[issuer];
+                  return (
+                    <span
+                      key={issuer}
+                      className={`sb-item sb-item-clickable${providerFilter === issuer ? ' sb-item-active' : ''}`}
+                      onClick={() => setProviderFilter(p => p === issuer ? null : issuer)}
+                      title={`Filter ${issuer}`}
+                    >
+                      <span className="sb-label" style={{ color }}>{issuer.toUpperCase()}</span>
+                      <span className="sb-value">{n}</span>
+                      <a
+                        href={ISSUER_HOME[issuer]}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={e => e.stopPropagation()}
+                        title={`Open ${issuer}`}
+                        style={{ color, opacity: 0.85, fontSize: 9, letterSpacing: 0.5, textDecoration: 'none' }}
+                      >↗</a>
+                    </span>
+                  );
+                })}
                 <span className="sb-item" style={{gap:4}}>
                   <span className="sb-label">AGE:</span>
                   {([['7d', '<7D'], ['30d', '<30D'], ['90d', '<90D'], ['1y', '<1Y'], ['1y+', '1Y+']] as [AgeFilter, string][]).map(([key, label]) => (
@@ -2420,7 +2468,7 @@ function HomeInner() {
                     <TokenIcon symbol={row.symbol} mint={row.mint} size={28} />
                     <div>
                       <div className="token-name">{row.name}</div>
-                      <div className="token-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''}</div>
+                      <div className="token-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} compact /></div>
                     </div>
                   </Link>
                   <div style={{ textAlign: 'right' }}>

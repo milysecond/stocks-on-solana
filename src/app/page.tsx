@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowUpDown, ArrowUp, ArrowDown, RefreshCw, ExternalLink, Search, X, TrendingUp, TrendingDown, Droplets, BarChart2, ChevronLeft, ChevronRight, Star, LogOut, Shield, FileText, Handshake } from 'lucide-react';
 import { ALL_TOKENS, StockToken, getBackpackTradeUrl, getJupiterPerpsUrl, getJupiterTradeUrl, getStonkScreenerUrl, getXStocksPointsUrl, getXStocksTradeUrl, getTokenPagePath, getTokenPageUrl, LEAP_REFERRAL_URL, type QuoteCurrency } from '@/lib/tokens';
+import { custodyHolderLine, getIssuerCustody } from '@/lib/custody';
 import { getSunriseHomeUrl, getSunriseTradeUrl } from '@/lib/sunrise';
 import { ListingHoursLine, MarketStatusItem } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
@@ -271,6 +272,7 @@ function TokenModal({ row, onClose, onPrev, onNext, index, total, starred, toggl
   const change = fmtChange(displayChange(row));
   const disc = discountPct(row);
   const mark = underlyingMark(row);
+  const custody = getIssuerCustody(row.provider);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -378,6 +380,22 @@ function TokenModal({ row, onClose, onPrev, onNext, index, total, starred, toggl
           <span className="tm-mint-label">MINT</span>
           <span className="tm-mint-addr">{row.mint.slice(0, 8)}…{row.mint.slice(-8)}</span>
         </div>
+        {custody && (
+          <div className="tm-custody">
+            <span className="tm-mint-label">CUSTODY</span>
+            <span className="tm-custody-text">{custodyHolderLine(custody)}</span>
+            {custody.source && (
+              <a
+                href={custody.source.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="tm-custody-source"
+              >
+                {custody.source.label}
+              </a>
+            )}
+          </div>
+        )}
 
         {/* Actions */}
         <div className="tm-actions">
@@ -1799,6 +1817,19 @@ function HomeInner() {
         }
         .tm-mint-label { font-size: 9px; color: var(--text-dim); letter-spacing: 1.5px; flex-shrink: 0; }
         .tm-mint-addr { font-size: 11px; color: var(--text-dim); font-family: monospace; }
+        .tm-custody {
+          display: flex;
+          align-items: baseline;
+          flex-wrap: wrap;
+          gap: 8px;
+          padding: 8px 10px;
+          background: var(--bg-tertiary);
+          border-radius: 6px;
+          margin-bottom: 14px;
+        }
+        .tm-custody-text { font-size: 11px; color: var(--text-secondary, #ccc); }
+        .tm-custody-source { font-size: 10px; color: var(--amber); text-decoration: none; letter-spacing: 0.04em; }
+        .tm-custody-source:hover { text-decoration: underline; }
         .tm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
         .tm-nav {
           display: flex;

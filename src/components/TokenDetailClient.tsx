@@ -10,6 +10,7 @@ import { ListingHoursLine } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
 import { LEAP_REFERRAL_URL, getTokenPageUrl } from '@/lib/tokens';
 import { formatApy, formatLtv, formatUsd, type KaminoReserve } from '@/lib/kamino';
+import { getIssuerCustody } from '@/lib/custody';
 import type { ListingVenue, QuoteCurrency } from '@/lib/tokens';
 import { SECURITIZE_STRUCTURE, securitizeHasPublicChart } from '@/lib/securitize';
 
@@ -140,6 +141,7 @@ export default function TokenDetailClient(props: TokenDetailProps) {
 
   const providerLogo = PROVIDER_LOGO[provider] || null;
   const providerColor = PROVIDER_COLOR[provider] || '#ffb000';
+  const custody = getIssuerCustody(provider);
 
   // Live refresh from prices API
   useEffect(() => {
@@ -822,6 +824,33 @@ export default function TokenDetailClient(props: TokenDetailProps) {
             {sector ? ` · ${sector}` : ''}
           </div>
         </div>
+        {custody && (
+          <div style={card}>
+            <div style={cardLabel}>CUSTODY</div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: '#e8e8e8', lineHeight: 1.4 }}>
+              Shares held by:{' '}
+              <span style={{ color: '#ffb000' }}>{custody.holder}</span>
+              {custody.qualifier ? (
+                <span style={{ color: '#888', fontWeight: 600, fontSize: 13 }}> ({custody.qualifier})</span>
+              ) : null}
+            </div>
+            {custody.note ? (
+              <p style={{ fontSize: 12, color: '#888', lineHeight: 1.55, margin: '10px 0 0' }}>
+                {custody.note}{' '}
+                {custody.source ? (
+                  <a
+                    href={custody.source.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#ffb000', textDecoration: 'none' }}
+                  >
+                    {custody.source.label}
+                  </a>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+        )}
       </div>
 
       <section style={{ marginBottom: 28 }}>

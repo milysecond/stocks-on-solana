@@ -3,6 +3,8 @@
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
 ## 2026-12-03
+- Token-page custody field for xStocks and Ondo: shares held by Alpaca Securities (FINRA broker-dealer), with a short note on Alpaca's Dec 2026 FINRA approval to custody, clear and trade tokenized stocks. Other issuers are left blank rather than guessed. Also shown on the home token popup.
+- Jupiter Perps buttons on token pages and the home screener for live stock perps markets (SPCX, ANT, SNDK, SKHYNIX) (PR #79).
 - CoinGecko data layer: edge proxy `/api/cg/rwa`, `/api/cg/rwa/[id]`, `/api/cg/token-price`, `/api/cg/markets`, server-side key, keyless fallback, Cache API caching.
 - Premium tracker core: `/premium` page, `/api/premium`, premium on token pages, CoinGecko panel on token pages.
 - Pyth equity feed id generator (`npm run gen:pyth`), used for session labels.

@@ -11,6 +11,7 @@ import { formatMoney } from '@/lib/money';
 import { LEAP_REFERRAL_URL, getTokenPageUrl } from '@/lib/tokens';
 import { formatApy, formatLtv, formatUsd, type KaminoReserve } from '@/lib/kamino';
 import { getIssuerCustody } from '@/lib/custody';
+import { ISSUER_COLOR, showLeveragedNote } from '@/lib/issuers';
 import type { ListingVenue, QuoteCurrency } from '@/lib/tokens';
 import { SECURITIZE_STRUCTURE, securitizeHasPublicChart } from '@/lib/securitize';
 
@@ -68,6 +69,7 @@ const PROVIDER_COLOR: Record<string, string> = {
   Ondo: '#6c5ce7',
   PreStocks: '#a855f7',
   Securitize: '#4f8cff',
+  ...ISSUER_COLOR,
 };
 
 function fmt(n: number | null | undefined, d = 2) {
@@ -330,6 +332,11 @@ export default function TokenDetailClient(props: TokenDetailProps) {
             {provider === 'Securitize' ? (
               <span style={{ fontSize: 10, color: '#9ab4e8', letterSpacing: 1.2, border: '1px solid #4f8cff44', borderRadius: 999, padding: '5px 10px' }}>
                 {SECURITIZE_STRUCTURE}
+              </span>
+            ) : null}
+            {showLeveragedNote(provider, name, symbol) ? (
+              <span style={{ fontSize: 10, color: '#7CFF6B', letterSpacing: 1.2, border: '1px solid #7CFF6B44', borderRadius: 999, padding: '5px 10px' }}>
+                Leveraged
               </span>
             ) : null}
             {sector ? (

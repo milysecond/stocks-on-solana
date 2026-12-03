@@ -2,6 +2,9 @@
 
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
+## 2026-12-04
+- Shift, Tessera and Superstate issuer filters on the home screener, plus issuer badges on rows, cards, the token popup and token pages. Shift leveraged wrappers (2x/3x and inverse series tokens) show a Leveraged note. Only officially verified mints are tagged.
+
 ## 2026-12-03
 - Token-page custody field for xStocks and Ondo: shares held by Alpaca Securities (FINRA broker-dealer), with a short note on Alpaca's Dec 2026 FINRA approval to custody, clear and trade tokenized stocks. Other issuers are left blank rather than guessed. Also shown on the home token popup.
 - Jupiter Perps buttons on token pages and the home screener for live stock perps markets (SPCX, ANT, SNDK, SKHYNIX) (PR #79).

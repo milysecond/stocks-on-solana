@@ -122,6 +122,9 @@ export function PageShell({
             <Link href="/premium" style={{ color: '#666', textDecoration: 'none' }}>
               PREMIUM
             </Link>
+            <Link href="/compare" style={{ color: '#666', textDecoration: 'none' }}>
+              COMPARE
+            </Link>
             <Link href="/collateral" style={{ color: '#666', textDecoration: 'none' }}>
               COLLATERAL
             </Link>

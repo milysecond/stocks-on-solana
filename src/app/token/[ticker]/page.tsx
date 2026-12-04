@@ -17,6 +17,7 @@ import CoinGeckoPanel from '@/components/CoinGeckoPanel';
 import TokenDetailClient from '@/components/TokenDetailClient';
 import { getCoinGeckoRef } from '@/lib/coingecko';
 import { fetchKaminoEquityReserves, findKaminoReserve } from '@/lib/kamino';
+import { comparePath, compareSummaryForToken } from '@/lib/compare';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -83,6 +84,10 @@ export default async function TokenPage({ params, searchParams }: Props) {
   const kamino = findKaminoReserve(await fetchKaminoEquityReserves(), token.mint);
   const underlying =
     token.company || token.symbol.replace(/pre$/i, '').replace(/on$/i, '').replace(/x$/i, '').toUpperCase();
+  const compare = await compareSummaryForToken(token);
+  const compareUrl =
+    compare && compare.versions + compare.leveraged >= 2 ? comparePath(compare.key) : null;
+  const compareCount = compare ? compare.versions + compare.leveraged : 0;
 
   // Live prices for SSR
   let initial = {
@@ -176,6 +181,8 @@ export default async function TokenPage({ params, searchParams }: Props) {
           sunriseUrl={sunriseUrl}
           securitizeUrl={securitizeUrl}
           screenerUrl={screenerUrl}
+          compareUrl={compareUrl}
+          compareCount={compareCount}
           coingeckoId={gecko.coinId}
           geckoPool={gecko.pool}
           kamino={kamino}

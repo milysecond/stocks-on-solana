@@ -2,6 +2,9 @@
 
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
+## 2026-12-05
+- Cross-issuer compare pages at `/compare/<ticker>` (and an index at `/compare`): every tokenized version of the same stock across xStocks, Ondo, Sunrise, Securitize, PreStocks, Tessera and Superstate, with price, premium vs the share, liquidity, holders, issuer/custody and trade links. Shift leveraged wrappers appear in a separate section. Token pages link through when two or more versions exist.
+
 ## 2026-12-04
 - Shift, Tessera and Superstate issuer filters on the home screener, plus issuer badges on rows, cards, the token popup and token pages. Shift leveraged wrappers (2x/3x and inverse series tokens) show a Leveraged note. Only officially verified mints are tagged.
 

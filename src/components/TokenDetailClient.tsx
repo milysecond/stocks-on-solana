@@ -34,6 +34,9 @@ export type TokenDetailProps = {
   sunriseUrl: string | null;
   securitizeUrl: string | null;
   screenerUrl: string;
+  /** Cross-issuer compare page, only when 2+ versions exist. */
+  compareUrl?: string | null;
+  compareCount?: number;
   /** CoinGecko coin id from the static build map, if listed */
   coingeckoId?: string | null;
   /** Top GeckoTerminal Solana pool from the static build map */
@@ -105,6 +108,8 @@ export default function TokenDetailClient(props: TokenDetailProps) {
     sunriseUrl,
     securitizeUrl = null,
     screenerUrl,
+    compareUrl = null,
+    compareCount = 0,
     kamino = null,
     initial,
   } = props;
@@ -751,6 +756,12 @@ export default function TokenDetailClient(props: TokenDetailProps) {
           <a href={screenerUrl} style={tradeBtn('#ffb000')}>
             Screener
           </a>
+
+          {compareUrl && (
+            <a href={compareUrl} style={tradeBtn('#ffb000')}>
+              Compare {compareCount} versions
+            </a>
+          )}
         </div>
       </div>
 

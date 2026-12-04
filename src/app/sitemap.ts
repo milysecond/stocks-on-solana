@@ -5,6 +5,7 @@ import { tokenShareUrl } from '@/lib/resolve-token';
 import { XSTOCKS_UK } from '@/lib/xstocks-uk';
 import { SECURITIZE_TOKENS } from '@/lib/securitize';
 import { EXCHANGES, getCountries } from '@/lib/markets';
+import { comparePath, loadCompareIndex } from '@/lib/compare';
 
 export const runtime = 'edge';
 export const dynamic = 'force-dynamic';
@@ -66,6 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/exchanges`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${BASE}/collateral`, lastModified: now, changeFrequency: 'hourly', priority: 0.7 },
     { url: `${BASE}/premium`, lastModified: now, changeFrequency: 'hourly', priority: 0.8 },
+    { url: `${BASE}/compare`, lastModified: now, changeFrequency: 'hourly', priority: 0.8 },
     { url: `${BASE}/partners`, lastModified: now, changeFrequency: 'weekly', priority: 0.5 },
     { url: `${BASE}/brand`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE}/press`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
@@ -88,5 +90,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  return [...staticPages, ...marketPages, ...tokenPages];
+  let comparePages: MetadataRoute.Sitemap = [];
+  try {
+    const index = await loadCompareIndex();
+    comparePages = index.slice(0, 80).map((r, i) => ({
+      url: `${BASE}${comparePath(r.key)}`,
+      lastModified: now,
+      changeFrequency: 'hourly' as const,
+      priority: i < 20 ? 0.7 : 0.5,
+    }));
+  } catch {
+    comparePages = [];
+  }
+
+  return [...staticPages, ...marketPages, ...tokenPages, ...comparePages];
 }

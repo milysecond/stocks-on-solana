@@ -33,6 +33,10 @@ export type TokenDetailProps = {
   backpackUrl: string | null;
   sunriseUrl: string | null;
   securitizeUrl: string | null;
+  /** Official Kraken Pro xStocks market, only when listed. */
+  krakenUrl?: string | null;
+  /** Official Bybit xStocks spot market, only when listed. */
+  bybitUrl?: string | null;
   screenerUrl: string;
   /** Cross-issuer compare page, only when 2+ versions exist. */
   compareUrl?: string | null;
@@ -107,6 +111,8 @@ export default function TokenDetailClient(props: TokenDetailProps) {
     backpackUrl,
     sunriseUrl,
     securitizeUrl = null,
+    krakenUrl = null,
+    bybitUrl = null,
     screenerUrl,
     compareUrl = null,
     compareCount = 0,
@@ -731,6 +737,16 @@ export default function TokenDetailClient(props: TokenDetailProps) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/partners/xstocks.png" alt="" width={20} height={20} />
               xStocks
+            </a>
+          )}
+          {krakenUrl && (
+            <a href={krakenUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#5741d9')}>
+              Trade on Kraken
+            </a>
+          )}
+          {bybitUrl && (
+            <a href={bybitUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#f7a600')}>
+              Trade on Bybit
             </a>
           )}
           {backpackUrl && (

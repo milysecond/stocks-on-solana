@@ -11,6 +11,7 @@ import {
 } from '@/lib/tokens';
 import { getSecuritizeTradeUrl } from '@/lib/securitize';
 import { getSunriseTradeUrl } from '@/lib/sunrise';
+import { getBybitTradeUrl, getKrakenTradeUrl } from '@/lib/xstocks-exchanges';
 import { resolveToken, tokenShareUrl } from '@/lib/resolve-token';
 import { fetchScreenerPrices } from '@/lib/discover-tokens';
 import CoinGeckoPanel from '@/components/CoinGeckoPanel';
@@ -81,6 +82,8 @@ export default async function TokenPage({ params, searchParams }: Props) {
   const gecko = getCoinGeckoRef(token.mint);
   const sunriseUrl = getSunriseTradeUrl(token);
   const securitizeUrl = getSecuritizeTradeUrl(token);
+  const krakenUrl = getKrakenTradeUrl(token);
+  const bybitUrl = getBybitTradeUrl(token);
   const kamino = findKaminoReserve(await fetchKaminoEquityReserves(), token.mint);
   const underlying =
     token.company || token.symbol.replace(/pre$/i, '').replace(/on$/i, '').replace(/x$/i, '').toUpperCase();
@@ -180,6 +183,8 @@ export default async function TokenPage({ params, searchParams }: Props) {
           backpackUrl={backpackUrl}
           sunriseUrl={sunriseUrl}
           securitizeUrl={securitizeUrl}
+          krakenUrl={krakenUrl}
+          bybitUrl={bybitUrl}
           screenerUrl={screenerUrl}
           compareUrl={compareUrl}
           compareCount={compareCount}

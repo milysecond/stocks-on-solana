@@ -2,6 +2,9 @@
 
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
+## 2026-12-06
+- Kraken and Bybit trade buttons on xStocks token pages (and compare-page rows) for markets officially listed on each exchange. No affiliate codes. URL helpers can take a ref later.
+
 ## 2026-12-05
 - Cross-issuer compare pages at `/compare/<ticker>` (and an index at `/compare`): every tokenized version of the same stock across xStocks, Ondo, Sunrise, Securitize, PreStocks, Tessera and Superstate, with price, premium vs the share, liquidity, holders, issuer/custody and trade links. Shift leveraged wrappers appear in a separate section. Token pages link through when two or more versions exist.
 

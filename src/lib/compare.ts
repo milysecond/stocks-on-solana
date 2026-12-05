@@ -22,6 +22,7 @@ import {
   type StockToken,
 } from './tokens';
 import { getSunriseTradeUrl } from './sunrise';
+import { getBybitTradeUrl, getKrakenTradeUrl } from './xstocks-exchanges';
 import { getSecuritizeTradeUrl, SECURITIZE_STRUCTURE } from './securitize';
 import { getIssuerCustody, type Custodian } from './custody';
 import { ISSUER_HOME, isBadgedIssuer } from './issuers';
@@ -143,6 +144,10 @@ function issuerLinks(t: StockToken): { label: string; href: string; external: bo
   else if (p === 'Securitize') issuer = getSecuritizeTradeUrl(t);
   else if (isBadgedIssuer(p)) issuer = ISSUER_HOME[p];
   if (issuer) links.push({ label: issuerLabel(p), href: issuer, external: true });
+  const kraken = getKrakenTradeUrl(t);
+  if (kraken) links.push({ label: 'Kraken', href: kraken, external: true });
+  const bybit = getBybitTradeUrl(t);
+  if (bybit) links.push({ label: 'Bybit', href: bybit, external: true });
   return links;
 }
 

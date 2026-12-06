@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { comparePath, loadCompareGroup, loadCompareIndex, type CompareRow } from '@/lib/compare';
+import { formatPreStocksChecked } from '@/lib/prestocks';
 import { REFERENCE_SOURCE } from '@/lib/premium';
 import IssuerBadge from '@/components/IssuerBadge';
 import ShareButtons from '@/components/ShareButtons';
@@ -150,6 +151,26 @@ function Table({ rows, leveraged }: { rows: CompareRow[]; leveraged?: boolean })
                   <span style={{ color: '#555' }}>Not disclosed here</span>
                 )}
                 {r.privateWrapper && <div style={{ color: '#888', fontSize: 10, marginTop: 3 }}>Private-company wrapper</div>}
+                {r.prestocksWarning && (
+                  <div style={{ color: '#f3d27a', fontSize: 10, marginTop: 6, lineHeight: 1.45 }}>
+                    <div style={{ color: '#ffb000', letterSpacing: 0.6, fontWeight: 700 }}>
+                      CONVERSION WARNING · {r.prestocksWarning.status}
+                    </div>
+                    {r.prestocksWarning.short}
+                    <div style={{ color: '#9a8550', marginTop: 2 }}>
+                      Source:{' '}
+                      <a
+                        href={r.prestocksWarning.sourceHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ color: '#ffb000' }}
+                      >
+                        {r.prestocksWarning.sourceLabel}
+                      </a>
+                      {' '}· Checked {formatPreStocksChecked(r.prestocksWarning.checked)}
+                    </div>
+                  </div>
+                )}
               </td>
               <td style={{ ...td, fontSize: 11 }}>
                 {r.links.map((l) => (

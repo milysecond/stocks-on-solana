@@ -23,6 +23,7 @@ import {
 } from './tokens';
 import { getSunriseTradeUrl } from './sunrise';
 import { getBybitTradeUrl, getKrakenTradeUrl } from './xstocks-exchanges';
+import { getPreStocksConversionWarning, getPreStocksUrl, type PreStocksConversionWarning } from './prestocks';
 import { getSecuritizeTradeUrl, SECURITIZE_STRUCTURE } from './securitize';
 import { getIssuerCustody, type Custodian } from './custody';
 import { ISSUER_HOME, isBadgedIssuer } from './issuers';
@@ -76,6 +77,7 @@ export type CompareRow = {
   privateWrapper: boolean;
   leveraged: boolean;
   links: { label: string; href: string; external: boolean }[];
+  prestocksWarning: PreStocksConversionWarning | null;
 };
 
 export type CompareGroup = {
@@ -148,6 +150,8 @@ function issuerLinks(t: StockToken): { label: string; href: string; external: bo
   if (kraken) links.push({ label: 'Kraken', href: kraken, external: true });
   const bybit = getBybitTradeUrl(t);
   if (bybit) links.push({ label: 'Bybit', href: bybit, external: true });
+  const prestocks = getPreStocksUrl(t);
+  if (prestocks) links.push({ label: 'View on PreStocks', href: prestocks, external: true });
   return links;
 }
 
@@ -176,6 +180,7 @@ function buildRow(t: StockToken, pe: PriceEntry | undefined, info: JupTokenInfo 
     privateWrapper: PRIVATE_WRAPPERS.has(t.provider),
     leveraged,
     links: issuerLinks(t),
+    prestocksWarning: getPreStocksConversionWarning(t),
   };
 }
 

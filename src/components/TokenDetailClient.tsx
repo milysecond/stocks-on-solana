@@ -12,6 +12,10 @@ import { LEAP_REFERRAL_URL, getTokenPageUrl } from '@/lib/tokens';
 import { formatApy, formatLtv, formatUsd, type KaminoReserve } from '@/lib/kamino';
 import { getIssuerCustody } from '@/lib/custody';
 import { ISSUER_COLOR, showLeveragedNote } from '@/lib/issuers';
+import {
+  formatPreStocksChecked,
+  type PreStocksConversionWarning,
+} from '@/lib/prestocks';
 import type { ListingVenue, QuoteCurrency } from '@/lib/tokens';
 import { SECURITIZE_STRUCTURE, securitizeHasPublicChart } from '@/lib/securitize';
 
@@ -37,6 +41,10 @@ export type TokenDetailProps = {
   krakenUrl?: string | null;
   /** Official Bybit xStocks spot market, only when listed. */
   bybitUrl?: string | null;
+  /** Official PreStocks product page, only when the slug is on prestocks.com. */
+  prestocksUrl?: string | null;
+  /** Official conversion / redemption warning, only when PreStocks confirmed it. */
+  prestocksWarning?: PreStocksConversionWarning | null;
   screenerUrl: string;
   /** Cross-issuer compare page, only when 2+ versions exist. */
   compareUrl?: string | null;
@@ -113,6 +121,8 @@ export default function TokenDetailClient(props: TokenDetailProps) {
     securitizeUrl = null,
     krakenUrl = null,
     bybitUrl = null,
+    prestocksUrl = null,
+    prestocksWarning = null,
     screenerUrl,
     compareUrl = null,
     compareCount = 0,
@@ -391,6 +401,39 @@ export default function TokenDetailClient(props: TokenDetailProps) {
           ) : null}
         </div>
       </div>
+
+      {prestocksWarning && (
+        <div
+          role="status"
+          style={{
+            marginBottom: 20,
+            padding: '14px 16px',
+            background: '#1a1400',
+            border: '1px solid #ffb00088',
+            borderRadius: 12,
+            color: '#f3d27a',
+            fontSize: 13,
+            lineHeight: 1.55,
+          }}
+        >
+          <div style={{ fontSize: 11, letterSpacing: 1.6, color: '#ffb000', fontWeight: 700, marginBottom: 6 }}>
+            CONVERSION WARNING · {prestocksWarning.status}
+          </div>
+          <div>{prestocksWarning.summary}</div>
+          <div style={{ marginTop: 8, fontSize: 11, color: '#9a8550' }}>
+            Source:{' '}
+            <a
+              href={prestocksWarning.sourceHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: '#ffb000' }}
+            >
+              {prestocksWarning.sourceLabel}
+            </a>
+            {' '}· Checked {formatPreStocksChecked(prestocksWarning.checked)}
+          </div>
+        </div>
+      )}
 
       {/* Live price */}
       <div
@@ -747,6 +790,13 @@ export default function TokenDetailClient(props: TokenDetailProps) {
           {bybitUrl && (
             <a href={bybitUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#f7a600')}>
               Trade on Bybit
+            </a>
+          )}
+          {prestocksUrl && (
+            <a href={prestocksUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#a855f7')}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/partners/prestocks.png" alt="" width={20} height={20} />
+              View on PreStocks
             </a>
           )}
           {backpackUrl && (

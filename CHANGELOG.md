@@ -2,6 +2,9 @@
 
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
+## 2026-12-07
+- "View on PreStocks" buttons on every official PreStocks token page (and compare-page rows), linking to the verified product page on prestocks.com. Conversion warning banners when PreStocks itself marks the underlying as Post-IPO or acquired (SpaceX, Anthropic, xAI), with the official source link and the date checked. No warning if the status is unconfirmed.
+
 ## 2026-12-06
 - Kraken and Bybit trade buttons on xStocks token pages (and compare-page rows) for markets officially listed on each exchange. No affiliate codes. URL helpers can take a ref later.
 

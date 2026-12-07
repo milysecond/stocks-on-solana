@@ -16,7 +16,12 @@ export default function PremiumTable({ rows }: { rows: PremiumRow[] }) {
   const [q, setQ] = useState('');
   const sorted = useMemo(() => {
     const f = rows.filter((r) => !q || (r.symbol + r.name + r.provider).toLowerCase().includes(q.toLowerCase()));
+    const isPrem = key === 'premiumJup' || key === 'premiumCg';
+    const outlier = (v: unknown) => isPrem && typeof v === 'number' && Math.abs(v) > 25;
     return [...f].sort((a, b) => {
+      // Stale prints on thin pools (premiums beyond ±25%) sink to the bottom.
+      const ao = outlier(a[key]), bo = outlier(b[key]);
+      if (ao !== bo) return ao ? 1 : -1;
       const av = a[key], bv = b[key];
       if (av == null && bv == null) return 0;
       if (av == null) return 1;

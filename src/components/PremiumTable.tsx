@@ -11,7 +11,7 @@ const col = (n: number | null) => (n == null ? '#666' : n > 0.5 ? '#14f195' : n 
 const time = (s: string | null) => (s ? new Date(s).toISOString().slice(11, 19) + ' UTC' : '—');
 
 export default function PremiumTable({ rows }: { rows: PremiumRow[] }) {
-  const [key, setKey] = useState<Key>('premiumCg');
+  const [key, setKey] = useState<Key>('premiumJup');
   const [dir, setDir] = useState<1 | -1>(-1);
   const [q, setQ] = useState('');
   const sorted = useMemo(() => {
@@ -53,7 +53,7 @@ export default function PremiumTable({ rows }: { rows: PremiumRow[] }) {
                 <td style={{ ...td, color: col(r.premiumJup) }}>{pct(r.premiumJup)}</td>
                 <td style={{ ...td, color: '#777' }}>{time(r.cgUpdatedAt)}</td>
                 <td style={{ ...td, color: '#777' }}>{time(r.refFetchedAt)}</td>
-                <td style={{ ...td, color: r.session === 'open' ? '#14f195' : '#888' }}>{r.sessionLabel}</td>
+                <td style={{ ...td, color: r.session === 'regular' ? '#14f195' : '#f3d27a' }}>{r.sessionLabel}</td>
               </tr>
             ))}
           </tbody>

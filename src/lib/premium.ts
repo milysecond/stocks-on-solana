@@ -1,8 +1,8 @@
-import { ALL_TOKENS, underlyingTicker } from './tokens';
+import { underlyingTicker, type StockToken } from './tokens';
 import { COINGECKO_MAP } from './coingecko-ids';
-import { PYTH_EQUITY_FEEDS } from './pyth-equity-feeds';
-import { fetchScreenerPrices } from './discover-tokens';
+import { fetchScreenerBundle } from './discover-tokens';
 import { cgGet, type CgMarketRow } from './cg';
+import { equitySession, type EquitySession, type EquitySessionKind } from './market-hours';
 
 export type PremiumRow = {
   symbol: string;
@@ -10,52 +10,71 @@ export type PremiumRow = {
   provider: string;
   mint: string;
   ticker: string;
-  cgPrice: number;
+  cgPrice: number | null;
   cgUpdatedAt: string | null;
   jupPrice: number | null;
   refPrice: number;
   /** Where the share reference price comes from. */
   refSource: string;
   refFetchedAt: string;
-  premiumCg: number;
+  premiumCg: number | null;
   premiumJup: number | null;
-  session: 'open' | 'closed' | 'unknown';
+  session: EquitySessionKind;
   sessionLabel: string;
-  feedId: string | null;
+  venue: 'NYSE' | 'LSE';
+  holidayName: string | null;
+};
+
+export type PremiumHighlight = {
+  symbol: string;
+  name: string;
+  premium: number;
+  sessionLabel: string;
+};
+
+export type PremiumSummary = {
+  us: EquitySession;
+  lse: EquitySession;
+  /** Tokens whose underlying cash market is not in its regular session. */
+  closedCount: number;
+  closedPremium: number;
+  closedDiscount: number;
+  biggestPremium: PremiumHighlight | null;
+  biggestDiscount: PremiumHighlight | null;
 };
 
 export type PremiumResult = {
   rows: PremiumRow[];
-  skipped: { total: number; noCoinGeckoId: number; noCoinGeckoPrice: number; noReference: number; nonUsd: number };
+  skipped: { total: number; noTokenPrice: number; noReference: number; leveraged: number };
   eligible: number;
   cgStatus: 'ok' | 'partial' | 'unavailable';
   referenceSource: string;
   fetchedAt: string;
+  summary: PremiumSummary;
 };
 
-const PROVIDERS = new Set(['xStocks', 'Ondo', 'Securitize']);
 export const REFERENCE_SOURCE = 'Jupiter underlying share price (issuer reference)';
 
-async function sessions(): Promise<Map<string, boolean>> {
-  const m = new Map<string, boolean>();
-  try {
-    const res = await fetch('https://hermes.pyth.network/v2/price_feeds?asset_type=equity', {
-      cf: { cacheTtl: 300, cacheEverything: true },
-      signal: AbortSignal.timeout(8000),
-    } as RequestInit);
-    if (!res.ok) return m;
-    const feeds = (await res.json()) as { id: string; market_hours?: { is_open: boolean } }[];
-    for (const f of feeds) if (f.market_hours) m.set(f.id, f.market_hours.is_open);
-  } catch { /* unknown sessions */ }
-  return m;
+function venueOf(t: StockToken, quote?: 'USD' | 'GBP'): 'NYSE' | 'LSE' {
+  if (t.venue === 'LSE' || t.quoteCurrency === 'GBP' || quote === 'GBP') return 'LSE';
+  return 'NYSE';
+}
+
+function highlight(row: PremiumRow, premium: number): PremiumHighlight {
+  return { symbol: row.symbol, name: row.name, premium, sessionLabel: row.sessionLabel };
 }
 
 export async function computePremiums(): Promise<PremiumResult> {
   const fetchedAt = new Date().toISOString();
-  const tokens = ALL_TOKENS.filter((t) => PROVIDERS.has(t.provider));
-  const [prices, hours] = await Promise.all([fetchScreenerPrices().catch(() => ({} as Awaited<ReturnType<typeof fetchScreenerPrices>>)), sessions()]);
+  const now = new Date();
+  const us = equitySession('NYSE', now);
+  const lse = equitySession('LSE', now);
 
-  // CoinGecko category markets: 1 call per page, cached 300s, sequential for keyless rate limits.
+  const bundle = await fetchScreenerBundle().catch(() => null);
+  const tokens = bundle?.tokens ?? [];
+  const prices = bundle?.prices ?? {};
+
+  // CoinGecko category markets stay as an extra column. Failures must not empty the page.
   const cg = new Map<string, CgMarketRow>();
   let ok = 0, fail = 0;
   for (const [cat, pages] of [['xstocks-ecosystem', 1], ['ondo-tokenized-assets', 2], ['securitize-ecosystem', 1]] as const) {
@@ -68,37 +87,79 @@ export async function computePremiums(): Promise<PremiumResult> {
     }
   }
 
-  const skipped = { total: 0, noCoinGeckoId: 0, noCoinGeckoPrice: 0, noReference: 0, nonUsd: 0 };
+  const skipped = { total: 0, noTokenPrice: 0, noReference: 0, leveraged: 0 };
   const rows: PremiumRow[] = [];
   for (const t of tokens) {
-    if (t.quoteCurrency === 'GBP') { skipped.nonUsd++; continue; }
-    const coinId = COINGECKO_MAP[t.mint]?.[0];
-    if (!coinId) { skipped.noCoinGeckoId++; continue; }
-    const c = cg.get(coinId);
-    if (!c || !c.current_price) { skipped.noCoinGeckoPrice++; continue; }
+    if (t.provider === 'Shift') { skipped.leveraged++; continue; }
     const pr = prices[t.mint];
-    const ref = pr?.stockPrice;
+    const ref = pr?.stockPrice ?? null;
     if (!ref || ref <= 0) { skipped.noReference++; continue; }
-    const ticker = underlyingTicker(t).replace(/\./g, '-');
-    const feedId = PYTH_EQUITY_FEEDS[ticker] ?? null;
-    const open = feedId ? hours.get(feedId) : undefined;
-    const session = open === undefined ? 'unknown' : open ? 'open' : 'closed';
+    const jupPrice = pr?.price ?? null;
+    const coinId = COINGECKO_MAP[t.mint]?.[0];
+    const c = coinId ? cg.get(coinId) : undefined;
+    const cgPrice = c?.current_price ?? null;
+    if (jupPrice == null && cgPrice == null) { skipped.noTokenPrice++; continue; }
+
+    const venue = venueOf(t, pr?.quoteCurrency);
+    const sess = venue === 'LSE' ? lse : us;
     rows.push({
-      symbol: t.symbol, name: t.name, provider: t.provider, mint: t.mint, ticker,
-      cgPrice: c.current_price, cgUpdatedAt: c.last_updated,
-      jupPrice: pr?.price ?? null,
-      refPrice: ref, refSource: REFERENCE_SOURCE, refFetchedAt: fetchedAt,
-      premiumCg: (c.current_price / ref - 1) * 100,
-      premiumJup: pr?.price ? (pr.price / ref - 1) * 100 : null,
-      session,
-      sessionLabel: session === 'open' ? 'Market open' : session === 'closed' ? 'Market closed / last print' : 'Session unknown',
-      feedId,
+      symbol: t.symbol,
+      name: t.name,
+      provider: t.provider,
+      mint: t.mint,
+      ticker: underlyingTicker(t).replace(/\./g, '-'),
+      cgPrice,
+      cgUpdatedAt: c?.last_updated ?? null,
+      jupPrice,
+      refPrice: ref,
+      refSource: REFERENCE_SOURCE,
+      refFetchedAt: fetchedAt,
+      premiumCg: cgPrice != null ? (cgPrice / ref - 1) * 100 : null,
+      premiumJup: jupPrice != null ? (jupPrice / ref - 1) * 100 : null,
+      session: sess.kind,
+      sessionLabel: sess.holidayName && sess.kind === 'holiday' ? `Holiday · ${sess.holidayName}` : sess.label,
+      venue,
+      holidayName: sess.holidayName,
     });
   }
-  skipped.total = skipped.noCoinGeckoId + skipped.noCoinGeckoPrice + skipped.noReference + skipped.nonUsd;
+  skipped.total = skipped.noTokenPrice + skipped.noReference + skipped.leveraged;
+
+  // Jupiter's token price can be off by orders of magnitude for thin or untraded pools
+  // (e.g. HPEx printed ~$414k vs a ~$44 share). Keep those rows in the table, but leave
+  // them out of the headline biggest-premium/discount so the summary stays meaningful.
+  const SUMMARY_MAX_ABS_PREMIUM = 25;
+  const closed = rows.filter((r) => r.session !== 'regular' && r.premiumJup != null);
+  const headline = closed.filter((r) => Math.abs(r.premiumJup as number) <= SUMMARY_MAX_ABS_PREMIUM);
+  let biggestPremium: PremiumHighlight | null = null;
+  let biggestDiscount: PremiumHighlight | null = null;
+  let closedPremium = 0;
+  let closedDiscount = 0;
+  for (const r of closed) {
+    const p = r.premiumJup as number;
+    if (p > 0) closedPremium++;
+    else if (p < 0) closedDiscount++;
+  }
+  for (const r of headline) {
+    const p = r.premiumJup as number;
+    if (p > 0 && (!biggestPremium || p > biggestPremium.premium)) biggestPremium = highlight(r, p);
+    if (p < 0 && (!biggestDiscount || p < biggestDiscount.premium)) biggestDiscount = highlight(r, p);
+  }
+
   return {
-    rows, skipped, eligible: tokens.length,
+    rows,
+    skipped,
+    eligible: tokens.length,
     cgStatus: fail === 0 ? 'ok' : ok > 0 ? 'partial' : 'unavailable',
-    referenceSource: REFERENCE_SOURCE, fetchedAt,
+    referenceSource: REFERENCE_SOURCE,
+    fetchedAt,
+    summary: {
+      us,
+      lse,
+      closedCount: closed.length,
+      closedPremium,
+      closedDiscount,
+      biggestPremium,
+      biggestDiscount,
+    },
   };
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 type Row = { usd?: number; usd_market_cap?: number; usd_24h_vol?: number; usd_24h_change?: number; last_updated_at?: number };
-type Prem = { premiumCg: number; premiumJup: number | null; refPrice: number; sessionLabel: string };
+type Prem = { premiumCg: number | null; premiumJup: number | null; refPrice: number; sessionLabel: string };
 const usd = (n?: number | null) => (n == null ? '—' : `$${n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 4 : 2 })}`);
 const big = (n?: number | null) => (n == null ? '—' : `$${Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n)}`);
 
@@ -24,10 +24,15 @@ export default function CoinGeckoPanel({ mint }: { mint: string }) {
         <div style={cell}><div style={{ color: '#666', fontSize: 11 }}>LAST UPDATED</div>{row?.last_updated_at ? new Date(row.last_updated_at * 1000).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : '—'}</div>
         <div style={cell}>
           <div style={{ color: '#666', fontSize: 11 }}>PREMIUM VS SHARE</div>
-          {prem === undefined ? '…' : prem ? (
-            <span style={{ color: prem.premiumCg > 0.5 ? '#14f195' : prem.premiumCg < -0.5 ? '#ff6b6b' : '#ccc', fontWeight: 700 }}>
-              {prem.premiumCg > 0 ? '+' : ''}{prem.premiumCg.toFixed(2)}%
-            </span>
+          {prem === undefined ? '…' : prem && (prem.premiumCg ?? prem.premiumJup) != null ? (
+            (() => {
+              const p = (prem.premiumCg ?? prem.premiumJup) as number;
+              return (
+                <span style={{ color: p > 0.5 ? '#14f195' : p < -0.5 ? '#ff6b6b' : '#ccc', fontWeight: 700 }}>
+                  {p > 0 ? '+' : ''}{p.toFixed(2)}%
+                </span>
+              );
+            })()
           ) : '—'}
           {prem && <div style={{ color: '#666', fontSize: 11 }}>vs {usd(prem.refPrice)} · {prem.sessionLabel}</div>}
         </div>

@@ -2,6 +2,9 @@
 
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
+## 2026-12-08
+- Weekend and holiday premium tracker on `/premium`: session labels (Regular, Pre-market, After hours, Overnight, Weekend, Holiday) from a small NYSE/Nasdaq holiday and early-close list for late 2026–2027, plus the existing LSE calendar. Token price and share reference come from the Jupiter stocks feed, so the page is no longer empty when CoinGecko is rate-limited. CoinGecko columns and attribution stay.
+
 ## 2026-12-07
 - SEO: unique titles and descriptions on token and compare pages (e.g. "AAPLx price: Apple tokenized stock on Solana"), stable canonical URLs without `?mint=`, BreadcrumbList / FAQPage JSON-LD, a server-rendered intro on token pages, homepage and footer links to `/compare`, and a sitemap that lists every token and compare URL with lastmod.
 - "View on PreStocks" buttons on every official PreStocks token page (and compare-page rows), linking to the verified product page on prestocks.com. Conversion warning banners when PreStocks itself marks the underlying as Post-IPO or acquired (SpaceX, Anthropic, xAI), with the official source link and the date checked. No warning if the status is unconfirmed.

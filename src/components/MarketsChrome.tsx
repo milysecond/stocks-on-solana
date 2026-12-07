@@ -83,7 +83,11 @@ export function MarketsShell({
           }}
         >
           {HOLIDAY_NOTE} Hours are shown in each exchange’s local time, plus your local time when it
-          differs. This page is about cash-equity sessions — for Solana trading venues see{' '}
+          differs. Weekend and holiday token premiums are on the{' '}
+          <Link href="/premium#sessions" style={{ color: '#ffb000', textDecoration: 'none' }}>
+            premium tracker
+          </Link>
+          . This page is about cash-equity sessions — for Solana trading venues see{' '}
           <Link href="/exchanges" style={{ color: '#ffb000', textDecoration: 'none' }}>
             Exchanges
           </Link>

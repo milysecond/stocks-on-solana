@@ -560,10 +560,10 @@ export function getBackpackTradeUrl(token: StockToken): string | null {
   return `https://backpack.exchange/trade/${pair}?referral=${BACKPACK_REFERRAL}`;
 }
 
-/** Canonical in-app deep link for a token page (mint disambiguates bare tickers) */
-export function getTokenPagePath(token: { symbol: string; mint?: string }): string {
+/** Canonical in-app deep link for a token page (clean /token/{symbol} URL). */
+export function getTokenPagePath(token: { symbol: string; mint?: string }, opts?: { withMint?: boolean }): string {
   const base = `/token/${encodeURIComponent(token.symbol.toLowerCase())}`;
-  if (token.mint) return `${base}?mint=${encodeURIComponent(token.mint)}`;
+  if (opts?.withMint && token.mint) return `${base}?mint=${encodeURIComponent(token.mint)}`;
   return base;
 }
 

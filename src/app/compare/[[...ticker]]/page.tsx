@@ -2,6 +2,15 @@ import type { CSSProperties } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { comparePath, loadCompareGroup, loadCompareIndex, type CompareRow } from '@/lib/compare';
+import {
+  breadcrumbJsonLd,
+  compareFaqJsonLd,
+  compareIndexDescription,
+  compareIndexTitle,
+  compareSeoDescription,
+  compareSeoTitle,
+} from '@/lib/seo-pages';
+
 import { formatPreStocksChecked } from '@/lib/prestocks';
 import { REFERENCE_SOURCE } from '@/lib/premium';
 import IssuerBadge from '@/components/IssuerBadge';
@@ -29,22 +38,23 @@ function slugFrom(params: { ticker?: string[] } | undefined): string | null {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = slugFrom(await params);
   if (!slug) {
+    const title = compareIndexTitle();
+    const description = compareIndexDescription();
     return {
-      title: 'Compare tokenized stocks across issuers',
-      description:
-        'Every stock tokenized on Solana by more than one issuer, compared: price, premium vs the share, liquidity, holders, custody and trade links. xStocks, Ondo, Sunrise, Securitize, PreStocks, Tessera, Superstate and Shift.',
+      title,
+      description,
       alternates: { canonical: `${BASE}/compare` },
       openGraph: {
-        title: 'Compare tokenized stocks across issuers',
-        description: 'Side-by-side prices, premiums and liquidity for every issuer wrapping the same stock on Solana.',
+        title,
+        description,
         url: `${BASE}/compare`,
         siteName: 'Stocks on Solana',
         type: 'website',
       },
       twitter: {
         card: 'summary_large_image',
-        title: 'Compare tokenized stocks across issuers',
-        description: 'Side-by-side prices, premiums and liquidity for every issuer wrapping the same stock on Solana.',
+        title,
+        description,
         site: '@StocksOnSolana',
       },
     };
@@ -53,8 +63,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = await loadCompareGroup(slug);
   if (!g) return { title: 'Compare not found' };
   const url = `${BASE}${comparePath(g.key)}`;
-  const title = `${g.key} on Solana: ${g.rows.length} tokenized versions compared`;
-  const description = `Every tokenized ${g.name} (${g.key}) on Solana side by side: ${g.issuers.join(', ')}. Price, premium vs the share, liquidity, holders, custody and trade links.`;
+  const title = compareSeoTitle(g);
+  const description = compareSeoDescription(g);
   return {
     title,
     description,
@@ -204,8 +214,13 @@ function Table({ rows, leveraged }: { rows: CompareRow[]; leveraged?: boolean })
 
 async function CompareIndex() {
   const rows = await loadCompareIndex();
+  const jsonLd = breadcrumbJsonLd([
+    { name: 'Stocks on Solana', href: '/' },
+    { name: 'Compare tokenized stocks', href: '/compare' },
+  ]);
   return (
     <main style={{ minHeight: '100vh', background: '#0a0a0a', color: '#e8e8e8', padding: '40px 20px 80px', fontFamily: 'var(--font-sans), "Space Grotesk", system-ui, sans-serif' }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div style={{ maxWidth: 960, margin: '0 auto' }}>
         <a href="/" style={{ color: '#666', textDecoration: 'none', fontSize: 11, letterSpacing: 2 }}>← SCREENER</a>
         <h1 style={{ fontSize: 28, color: AMBER, margin: '20px 0 8px' }}>Compare across issuers</h1>
@@ -273,6 +288,14 @@ async function CompareTicker({ ticker }: { ticker: string }) {
   const g = await loadCompareGroup(ticker);
   if (!g) notFound();
   const url = `${BASE}${comparePath(g.key)}`;
+  const jsonLd = [
+    breadcrumbJsonLd([
+      { name: 'Stocks on Solana', href: '/' },
+      { name: 'Compare tokenized stocks', href: '/compare' },
+      { name: `${g.name} (${g.key})`, href: comparePath(g.key) },
+    ]),
+    compareFaqJsonLd(g, url),
+  ];
   const hasTokensPrice = [...g.rows, ...g.leveraged].some((r) => r.priceSource === 'tokens');
   const hasPrivate = g.rows.some((r) => r.privateWrapper);
   const priced = g.rows.filter((r) => r.premiumPct != null);
@@ -281,13 +304,15 @@ async function CompareTicker({ ticker }: { ticker: string }) {
 
   return (
     <main style={{ minHeight: '100vh', background: '#0a0a0a', color: '#e8e8e8', padding: '40px 20px 80px', fontFamily: 'var(--font-sans), "Space Grotesk", system-ui, sans-serif' }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <div style={{ display: 'flex', gap: 16, fontSize: 11, letterSpacing: 2 }}>
           <a href="/" style={{ color: '#666', textDecoration: 'none' }}>← SCREENER</a>
           <a href="/compare" style={{ color: '#666', textDecoration: 'none' }}>ALL COMPARES</a>
         </div>
         <h1 style={{ fontSize: 28, color: AMBER, margin: '20px 0 6px' }}>
-          {g.name} <span style={{ color: '#666', fontFamily: MONO, fontSize: 18 }}>{g.key}</span>
+          {g.name} on Solana{' '}
+          <span style={{ color: '#666', fontFamily: MONO, fontSize: 18 }}>{g.key}</span>
         </h1>
         <p style={{ color: '#999', fontSize: 14, maxWidth: 780, lineHeight: 1.5, margin: '0 0 14px' }}>
           {g.rows.length} tokenized {g.rows.length === 1 ? 'version' : 'versions'} of {g.name} on Solana across {g.issuers.length}{' '}

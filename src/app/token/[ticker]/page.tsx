@@ -7,13 +7,22 @@ import {
   getJupiterPerpsUrl,
   getJupiterTradeUrl,
   getStonkScreenerUrl,
+  getTokenPagePath,
   getXStocksTradeUrl,
 } from '@/lib/tokens';
 import { getSecuritizeTradeUrl } from '@/lib/securitize';
 import { getSunriseTradeUrl } from '@/lib/sunrise';
 import { getBybitTradeUrl, getKrakenTradeUrl } from '@/lib/xstocks-exchanges';
 import { getPreStocksConversionWarning, getPreStocksUrl } from '@/lib/prestocks';
-import { resolveToken, tokenShareUrl } from '@/lib/resolve-token';
+import { resolveToken } from '@/lib/resolve-token';
+import {
+  breadcrumbJsonLd,
+  tokenCanonicalUrl,
+  tokenIntro,
+  tokenSeoDescription,
+  tokenSeoTitle,
+} from '@/lib/seo-pages';
+
 import { fetchScreenerPrices } from '@/lib/discover-tokens';
 import CoinGeckoPanel from '@/components/CoinGeckoPanel';
 import TokenDetailClient from '@/components/TokenDetailClient';
@@ -37,11 +46,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const token = await resolveToken(ticker, sp.mint);
   if (!token) return { title: 'Token Not Found' };
 
-  const title = `${token.name} (${token.symbol}) - Tokenized Stock on Solana`;
-  const description = token.quoteCurrency === 'GBP'
-    ? `${token.name} (${token.symbol}) is an LSE-listed stock tokenized on Solana by xStocks. On-chain price in USD, London print in GBP, chart, mint, and liquidity.`
-    : `Trade ${token.name} (${token.symbol}) as a tokenized stock on Solana via ${token.provider}. Live price, chart, CA, liquidity. Buy on Jupiter.`;
-  const url = tokenShareUrl(token);
+  const title = tokenSeoTitle(token);
+  const description = tokenSeoDescription(token);
+  const url = tokenCanonicalUrl(token);
 
   return {
     title,
@@ -73,7 +80,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
   if (!token) notFound();
 
   const slug = token.symbol.toLowerCase();
-  const tokenUrl = tokenShareUrl(token);
+  const tokenUrl = tokenCanonicalUrl(token);
   const screenerUrl = `/?t=${encodeURIComponent(token.symbol)}&mint=${encodeURIComponent(token.mint)}`;
   const jupUrl = getJupiterTradeUrl(token);
   const perpsUrl = getJupiterPerpsUrl(token);
@@ -122,6 +129,11 @@ export default async function TokenPage({ params, searchParams }: Props) {
   ).slice(0, 8);
 
   const schemas = [
+    breadcrumbJsonLd([
+      { name: 'Stocks on Solana', href: '/' },
+      ...(token.sector ? [{ name: token.sector, href: `/?sector=${encodeURIComponent(token.sector)}` }] : []),
+      { name: `${token.name} (${token.symbol})`, href: tokenUrl },
+    ]),
     {
       '@context': 'https://schema.org',
       '@type': 'FinancialProduct',
@@ -169,6 +181,28 @@ export default async function TokenPage({ params, searchParams }: Props) {
           padding: '32px 20px 80px',
         }}
       >
+        <section style={{ maxWidth: 860, margin: '0 auto 22px' }}>
+          <p style={{ fontSize: 15, color: '#c8c8c8', lineHeight: 1.6, margin: 0 }}>
+            {tokenIntro(token)}
+          </p>
+          <p style={{ fontSize: 13, color: '#888', lineHeight: 1.6, margin: '10px 0 0' }}>
+            {compareUrl ? (
+              <>
+                <a href={compareUrl} style={{ color: '#ffb000' }}>
+                  Compare {compareCount} tokenized versions of {token.name}
+                </a>
+                {' · '}
+              </>
+            ) : null}
+            <a href="/compare" style={{ color: '#ffb000' }}>
+              All issuer compares
+            </a>
+            {' · '}
+            <a href="/" style={{ color: '#888' }}>
+              Live screener
+            </a>
+          </p>
+        </section>
         <TokenDetailClient
           symbol={token.symbol}
           name={token.name}
@@ -226,7 +260,7 @@ export default async function TokenPage({ params, searchParams }: Props) {
               {related.map((t) => (
                 <li key={t.mint}>
                   <a
-                    href={`/token/${encodeURIComponent(t.symbol.toLowerCase())}?mint=${encodeURIComponent(t.mint)}`}
+                    href={getTokenPagePath(t)}
                     style={{
                       display: 'block',
                       padding: '10px 12px',

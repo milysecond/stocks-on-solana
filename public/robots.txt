@@ -1,7 +1,0 @@
-User-Agent: *
-Allow: /
-Disallow: /api/
-Disallow: /dashboard
-
-Host: https://stocksonsolana.com
-Sitemap: https://stocksonsolana.com/sitemap.xml

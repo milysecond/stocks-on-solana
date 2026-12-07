@@ -9,7 +9,7 @@ type SessionConfig = {
 };
 
 const SESSIONS: Record<CashVenue, SessionConfig> = {
-  /** Regular cash session. NYSE holidays are not modeled. */
+  /** Regular cash session. NYSE holidays for late 2026–2027 are in US_CLOSURES. */
   NYSE: {
     timeZone: 'America/New_York',
     open: 9 * 60 + 30,
@@ -79,6 +79,144 @@ export const LSE_CLOSURES: readonly LseClosure[] = [
 ];
 
 const LSE_BY_DATE = new Map(LSE_CLOSURES.map((row) => [row.date, row]));
+
+export const US_CALENDAR_URL = 'https://www.nyse.com/markets/hours-calendars';
+
+/**
+ * US cash-equity holidays and early closes, late 2026 and 2027.
+ * Source: NYSE Holidays & Trading Hours (https://www.nyse.com/markets/hours-calendars),
+ * cross-checked against Nasdaq's 2026 U.S. Stock Market Holiday Schedule.
+ * Early closes are 1:00 p.m. Eastern.
+ */
+export const US_CLOSURES: readonly LseClosure[] = [
+  { date: '2026-11-26', name: 'Thanksgiving Day' },
+  { date: '2026-11-27', name: 'Day after Thanksgiving', closeMins: 13 * 60 },
+  { date: '2026-12-24', name: 'Christmas Eve', closeMins: 13 * 60 },
+  { date: '2026-12-25', name: 'Christmas Day' },
+  { date: '2027-01-01', name: "New Year's Day" },
+  { date: '2027-01-18', name: 'Martin Luther King, Jr. Day' },
+  { date: '2027-02-15', name: "Washington's Birthday" },
+  { date: '2027-03-26', name: 'Good Friday' },
+  { date: '2027-05-31', name: 'Memorial Day' },
+  { date: '2027-06-18', name: 'Juneteenth National Independence Day (observed)' },
+  { date: '2027-07-05', name: 'Independence Day (observed)' },
+  { date: '2027-09-06', name: 'Labor Day' },
+  { date: '2027-11-25', name: 'Thanksgiving Day' },
+  { date: '2027-11-26', name: 'Day after Thanksgiving', closeMins: 13 * 60 },
+  { date: '2027-12-24', name: 'Christmas Day (observed)' },
+];
+
+const US_BY_DATE = new Map(US_CLOSURES.map((row) => [row.date, row]));
+
+export type EquitySessionKind =
+  | 'regular'
+  | 'pre-market'
+  | 'after-hours'
+  | 'overnight'
+  | 'weekend'
+  | 'holiday'
+  | 'closed';
+
+export type EquitySession = {
+  kind: EquitySessionKind;
+  label: string;
+  venue: CashVenue;
+  holidayName: string | null;
+};
+
+const SESSION_LABEL: Record<EquitySessionKind, string> = {
+  regular: 'Regular',
+  'pre-market': 'Pre-market',
+  'after-hours': 'After hours',
+  overnight: 'Overnight',
+  weekend: 'Weekend',
+  holiday: 'Holiday',
+  closed: 'Closed',
+};
+
+function closureMap(venue: CashVenue) {
+  return venue === 'LSE' ? LSE_BY_DATE : US_BY_DATE;
+}
+
+function isFullHoliday(venue: CashVenue, civil: Civil): boolean {
+  const mark = closureMap(venue).get(isoFromParts(civil));
+  return !!mark && mark.closeMins == null;
+}
+
+function isWeekendCivil(civil: Civil): boolean {
+  const d = weekdayIndex(civil);
+  return d === 0 || d === 6;
+}
+
+/**
+ * NYSE Arca overnight runs 9:00 p.m.–4:00 a.m. ET, Sunday night through Thursday night,
+ * and does not start on the evening before a holiday.
+ */
+function overnightStartsEvening(civil: Civil): boolean {
+  const dow = weekdayIndex(civil);
+  if (dow === 5 || dow === 6) return false;
+  const next = addCalendarDays(civil, 1);
+  if (isFullHoliday('NYSE', next) || isWeekendCivil(next)) return false;
+  return true;
+}
+
+function pack(venue: CashVenue, kind: EquitySessionKind, holidayName: string | null): EquitySession {
+  return { kind, label: SESSION_LABEL[kind], venue, holidayName };
+}
+
+/** Label the underlying cash session, including extended US hours, weekends and listed holidays. */
+export function equitySession(venue: CashVenue, now = new Date()): EquitySession {
+  const tz = SESSIONS[venue].timeZone;
+  const parts = zonedParts(now, tz);
+  const today: Civil = { year: parts.year, month: parts.month, day: parts.day };
+  const mark = closureMap(venue).get(isoFromParts(today));
+  const holidayName = mark?.name ?? null;
+  const dow = weekdayIndex(today);
+
+  if (venue === 'LSE') {
+    if (isWeekendCivil(today)) return pack(venue, 'weekend', null);
+    if (isFullHoliday(venue, today)) return pack(venue, 'holiday', holidayName);
+    const open = SESSIONS.LSE.open;
+    const close = mark?.closeMins ?? SESSIONS.LSE.close;
+    if (parts.mins >= open && parts.mins < close) return pack(venue, 'regular', holidayName);
+    return pack(venue, 'closed', holidayName);
+  }
+
+  const prev = addCalendarDays(today, -1);
+
+  // Saturday
+  if (dow === 6) return pack(venue, 'weekend', null);
+
+  // Sunday: overnight can start at 9:00 p.m. unless Monday is a holiday
+  if (dow === 0) {
+    if (parts.mins >= 21 * 60 && overnightStartsEvening(today)) return pack(venue, 'overnight', null);
+    return pack(venue, 'weekend', null);
+  }
+
+  // Early morning continues the previous evening's overnight session
+  if (parts.mins < 4 * 60) {
+    if (overnightStartsEvening(prev)) return pack(venue, 'overnight', null);
+    if (isFullHoliday(venue, today)) return pack(venue, 'holiday', holidayName);
+    return pack(venue, 'weekend', null);
+  }
+
+  if (isFullHoliday(venue, today)) {
+    if (parts.mins >= 21 * 60 && overnightStartsEvening(today)) return pack(venue, 'overnight', holidayName);
+    return pack(venue, 'holiday', holidayName);
+  }
+
+  const regularClose = mark?.closeMins ?? SESSIONS.NYSE.close;
+  if (parts.mins < 9 * 60 + 30) return pack(venue, 'pre-market', holidayName);
+  if (parts.mins < regularClose) return pack(venue, 'regular', holidayName);
+  const nextDay = addCalendarDays(today, 1);
+  const nextMark = closureMap('NYSE').get(isoFromParts(nextDay));
+  const eveOfHoliday = !!nextMark && nextMark.closeMins == null;
+  if (parts.mins < (eveOfHoliday ? 20 : 21) * 60) return pack(venue, 'after-hours', holidayName);
+  if (eveOfHoliday) return pack(venue, 'holiday', nextMark?.name ?? null);
+  if (overnightStartsEvening(today)) return pack(venue, 'overnight', holidayName);
+  return pack(venue, 'weekend', null);
+}
+
 
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
@@ -251,7 +389,7 @@ function viewerTimeZone(): string {
 function dayPlan(venue: CashVenue, civil: Civil): DayPlan {
   const cfg = SESSIONS[venue];
   const weekend = weekdayIndex(civil) === 0 || weekdayIndex(civil) === 6;
-  const mark = venue === 'LSE' ? LSE_BY_DATE.get(isoFromParts(civil)) : undefined;
+  const mark = closureMap(venue).get(isoFromParts(civil));
   if (weekend || (mark && mark.closeMins == null)) {
     return {
       closed: true,

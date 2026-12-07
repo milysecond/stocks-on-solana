@@ -892,4 +892,4 @@ export function tradingDaysLabel(ex: StockExchange): string {
 export const REGION_ORDER: Region[] = ['Americas', 'EMEA', 'APAC'];
 
 export const HOLIDAY_NOTE =
-  'Open/Closed badges follow regular weekly sessions only. Public holidays and early closes are not reflected yet.';
+  'Open/Closed badges on this page follow regular weekly sessions only and do not reflect public holidays or early closes. NYSE and LSE holidays for late 2026–2027 are applied to the homepage exchange clocks and to the session labels on the premium tracker.';

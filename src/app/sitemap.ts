@@ -1,9 +1,7 @@
 import { MetadataRoute } from 'next';
 import { fetchScreenerBundle } from '@/lib/discover-tokens';
 import { ALL_TOKENS } from '@/lib/tokens';
-import { tokenShareUrl } from '@/lib/resolve-token';
-import { XSTOCKS_UK } from '@/lib/xstocks-uk';
-import { SECURITIZE_TOKENS } from '@/lib/securitize';
+import { tokenCanonicalUrl } from '@/lib/seo-pages';
 import { EXCHANGES, getCountries } from '@/lib/markets';
 import { comparePath, loadCompareIndex } from '@/lib/compare';
 
@@ -12,7 +10,6 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 3600;
 
 const BASE = 'https://stocksonsolana.com';
-const TOP_N = 200;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -33,31 +30,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return vb - va;
   });
 
+  const slugCounts = new Map<string, number>();
+  for (const tok of ranked) {
+    const slug = tok.symbol.toLowerCase();
+    slugCounts.set(slug, (slugCounts.get(slug) ?? 0) + 1);
+  }
   const seen = new Set<string>();
   const tokenPages: MetadataRoute.Sitemap = [];
-  for (const t of ranked) {
-    const slug = t.symbol.toLowerCase();
-    if (seen.has(slug)) continue;
-    seen.add(slug);
+  for (const tok of ranked) {
+    const slug = tok.symbol.toLowerCase();
+    const colliding = (slugCounts.get(slug) ?? 0) > 1;
+    const key = colliding ? `${slug}:${tok.mint}` : slug;
+    if (seen.has(key)) continue;
+    seen.add(key);
     tokenPages.push({
-      url: tokenShareUrl(t),
+      url: tokenCanonicalUrl(tok, colliding),
       lastModified: now,
       changeFrequency: 'hourly',
-      priority: tokenPages.length < 30 ? 0.9 : 0.7,
-    });
-    if (tokenPages.length >= TOP_N) break;
-  }
-
-  // Every verified LSE xStock and Securitize Stock, even when volume is too thin for the top 200.
-  for (const t of [...XSTOCKS_UK, ...SECURITIZE_TOKENS]) {
-    const slug = t.symbol.toLowerCase();
-    if (seen.has(slug)) continue;
-    seen.add(slug);
-    tokenPages.push({
-      url: tokenShareUrl(t),
-      lastModified: now,
-      changeFrequency: 'hourly',
-      priority: 0.6,
+      priority: tokenPages.length < 30 ? 0.9 : 0.6,
     });
   }
 
@@ -93,7 +83,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let comparePages: MetadataRoute.Sitemap = [];
   try {
     const index = await loadCompareIndex();
-    comparePages = index.slice(0, 80).map((r, i) => ({
+    comparePages = index.map((r, i) => ({
       url: `${BASE}${comparePath(r.key)}`,
       lastModified: now,
       changeFrequency: 'hourly' as const,

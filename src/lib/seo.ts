@@ -7,9 +7,9 @@ export const SITE_NAME = 'Stocks on Solana';
  * subset of that xStocks feed (see src/lib/xstocks-uk.ts).
  */
 export const SITE_DESCRIPTION =
-  'Live screener for 2,100+ tokenized stocks on Solana. Includes 1,500+ xStocks, with 100 LSE listings quoted in GBP, plus Sunrise, Ondo, and PreStocks.';
+  'Live screener for 2,100+ tokenized stocks on Solana. Includes 1,500+ xStocks, with 100 LSE listings quoted in GBP, plus Sunrise, Ondo, and PreStocks. Compare issuers such as xStocks vs Ondo, and open any ticker to track or buy a tokenized stock on Solana.';
 
-export const SITE_TITLE = 'Stocks on Solana - Tokenized Stock Screener';
+export const SITE_TITLE = 'Stocks on Solana — Tokenized stock screener';
 
 export const SITE_TWITTER_DESCRIPTION =
-  '2,100+ tokenized stocks on Solana, including 100 LSE xStocks quoted in pounds.';
+  '2,100+ tokenized stocks on Solana, including 100 LSE xStocks quoted in pounds. Compare xStocks vs Ondo and track live prices.';

@@ -91,12 +91,15 @@ export async function resolveToken(
   }
 }
 
-/** Canonical path for tweets + share (includes mint when disambiguating) */
+/**
+ * Canonical path for indexable token URLs.
+ * Bare `/token/aaplx` is unique (AAPLx ≠ AAPLon ≠ INTC). Pass withMint only
+ * when two tokens truly share the same symbol slug.
+ */
 export function tokenSharePath(token: { symbol: string; mint: string }, opts?: { withMint?: boolean }): string {
   const sym = encodeURIComponent(token.symbol.toLowerCase());
   const base = `/token/${sym}`;
-  if (opts?.withMint !== false) {
-    // Always attach mint so bare INTC / INTCx never collide
+  if (opts?.withMint) {
     return `${base}?mint=${encodeURIComponent(token.mint)}`;
   }
   return base;

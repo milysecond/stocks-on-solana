@@ -1,5 +1,6 @@
 import { XSTOCKS_UK } from './xstocks-uk';
 import { SECURITIZE_TOKENS } from './securitize';
+import { BACKPACK_STOCK_BY_MINT } from './backpack-stocks';
 
 export type TokenProvider =
   | 'xStocks'
@@ -536,28 +537,20 @@ export function getXStocksTradeUrl(token: Pick<StockToken, 'symbol' | 'provider'
   return `https://xstocks.fi/products?ref=${encodeURIComponent(XSTOCKS_REF)}#${token.symbol}`;
 }
 
-// Backpack / Sunrise spot pairs
-export const BACKPACK_TICKERS = new Set([
-  'MU', 'SPCX', 'SNDK', 'DRAM', 'SKHY', 'INTC', 'HOOD', 'MSTR', 'BOT',
-]);
-
 export const BACKPACK_REFERRAL_URL =
   `https://backpack.exchange/signup?referral=${BACKPACK_REFERRAL}`;
 
 /**
- * Backpack trade deep link for Sunrise/Backpack listings.
- * Falls back to signup referral if we only know it's tradeable there.
+ * Backpack stock page for tokens on Backpack's tokenized-securities list
+ * (https://backpack.exchange/tokenized-stocks/assets, mint → ticker in backpack-stocks.ts,
+ * regenerate with scripts/refresh-backpack-stocks.mjs). The old /trade/<SYMBOL>_USDC links
+ * returned "Market Not Found" for most tickers; /stocks/<TICKER> is the page Backpack's own
+ * asset list links to. Matched by mint, never by ticker.
  */
-export function getBackpackTradeUrl(token: StockToken): string | null {
-  const isIssuer =
-    token.provider === 'Sunrise' || token.provider === 'Backpack';
-  const key = underlyingTicker(token);
-  const known = BACKPACK_TICKERS.has(key) || BACKPACK_TICKERS.has(token.symbol.toUpperCase());
-  if (!isIssuer && !known) return null;
-
-  // Spot pair deep link (verified: /trade/MU_USDC → live trade UI)
-  const pair = `${token.symbol.replace(/[^A-Za-z0-9]/g, '')}_USDC`;
-  return `https://backpack.exchange/trade/${pair}?referral=${BACKPACK_REFERRAL}`;
+export function getBackpackTradeUrl(token: Pick<StockToken, 'mint'>): string | null {
+  const ticker = BACKPACK_STOCK_BY_MINT.get(token.mint);
+  if (!ticker) return null;
+  return `https://backpack.exchange/stocks/${encodeURIComponent(ticker)}?referral=${BACKPACK_REFERRAL}`;
 }
 
 /** Canonical in-app deep link for a token page (clean /token/{symbol} URL). */

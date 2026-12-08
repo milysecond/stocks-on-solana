@@ -14,6 +14,7 @@ import { getSecuritizeTradeUrl } from '@/lib/securitize';
 import { getSunriseTradeUrl } from '@/lib/sunrise';
 import { getBybitTradeUrl, getKrakenTradeUrl } from '@/lib/xstocks-exchanges';
 import { getPreStocksConversionWarning, getPreStocksUrl } from '@/lib/prestocks';
+import { getOneInchSwapUrl, getTokensXyzUrl } from '@/lib/venue-links';
 import { resolveToken } from '@/lib/resolve-token';
 import {
   breadcrumbJsonLd,
@@ -93,6 +94,8 @@ export default async function TokenPage({ params, searchParams }: Props) {
   const krakenUrl = getKrakenTradeUrl(token);
   const bybitUrl = getBybitTradeUrl(token);
   const prestocksUrl = getPreStocksUrl(token);
+  const tokensXyzUrl = getTokensXyzUrl(token);
+  const oneInchUrl = getOneInchSwapUrl(token);
   const prestocksWarning = getPreStocksConversionWarning(token);
   const kamino = findKaminoReserve(await fetchKaminoEquityReserves(), token.mint);
   const underlying =
@@ -223,6 +226,8 @@ export default async function TokenPage({ params, searchParams }: Props) {
           krakenUrl={krakenUrl}
           bybitUrl={bybitUrl}
           prestocksUrl={prestocksUrl}
+          tokensXyzUrl={tokensXyzUrl}
+          oneInchUrl={oneInchUrl}
           prestocksWarning={prestocksWarning}
           screenerUrl={screenerUrl}
           compareUrl={compareUrl}

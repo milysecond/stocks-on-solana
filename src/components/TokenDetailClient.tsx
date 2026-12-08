@@ -43,6 +43,8 @@ export type TokenDetailProps = {
   bybitUrl?: string | null;
   /** Official PreStocks product page, only when the slug is on prestocks.com. */
   prestocksUrl?: string | null;
+  tokensXyzUrl?: string | null;
+  oneInchUrl?: string | null;
   /** Official conversion / redemption warning, only when PreStocks confirmed it. */
   prestocksWarning?: PreStocksConversionWarning | null;
   screenerUrl: string;
@@ -122,6 +124,8 @@ export default function TokenDetailClient(props: TokenDetailProps) {
     krakenUrl = null,
     bybitUrl = null,
     prestocksUrl = null,
+    tokensXyzUrl = null,
+    oneInchUrl = null,
     prestocksWarning = null,
     screenerUrl,
     compareUrl = null,
@@ -811,6 +815,16 @@ export default function TokenDetailClient(props: TokenDetailProps) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/partners/sunrise.png" alt="" width={20} height={20} />
               Sunrise
+            </a>
+          )}
+          {oneInchUrl && (
+            <a href={oneInchUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#4c82fb')}>
+              Swap on 1inch
+            </a>
+          )}
+          {tokensXyzUrl && (
+            <a href={tokensXyzUrl} target="_blank" rel="noopener noreferrer" style={tradeBtn('#9aa4b2')}>
+              Open on tokens.xyz
             </a>
           )}
           <a href={LEAP_REFERRAL_URL} target="_blank" rel="noopener sponsored" style={tradeBtn('#fffe95')}>

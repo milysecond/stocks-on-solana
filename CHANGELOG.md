@@ -2,6 +2,11 @@
 
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
+## 2026-12-09
+- Token pages: "Open on tokens.xyz" (https://tokens.xyz/<mint>) for the mints that have a page there. tokens.xyz answers 200 for unknown mints, so the list in `src/lib/tokensxyz-mints.ts` is built by checking page titles for "Token Not Found"; refresh it with `node scripts/refresh-tokensxyz.mjs`.
+- Backpack links fixed: the old `/trade/<SYMBOL>_USDC` URLs showed "Market Not Found" for most tickers. Links now go to `https://backpack.exchange/stocks/<TICKER>` for every mint on Backpack's tokenized-securities list (`src/lib/backpack-stocks.ts`, refresh with `node scripts/refresh-backpack-stocks.mjs`), matched by mint. The 9-ticker allowlist is gone.
+- "Swap on 1inch" for Ondo tokens on Solana: `https://1inch.com/swap?src=501:<USDC>&dst=501:<mint>`, confirmed in a browser to open USDC → AAPLon.
+
 ## 2026-12-08
 - Weekend and holiday premium tracker on `/premium`: session labels (Regular, Pre-market, After hours, Overnight, Weekend, Holiday) from a small NYSE/Nasdaq holiday and early-close list for late 2026–2027, plus the existing LSE calendar. Token price and share reference come from the Jupiter stocks feed, so the page is no longer empty when CoinGecko is rate-limited. CoinGecko columns and attribution stay.
 

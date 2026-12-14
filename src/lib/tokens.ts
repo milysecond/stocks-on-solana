@@ -1,6 +1,7 @@
 import { XSTOCKS_UK } from './xstocks-uk';
 import { SECURITIZE_TOKENS } from './securitize';
 import { BACKPACK_STOCK_BY_MINT } from './backpack-stocks';
+import { SUNRISE_NEW_STOCKS } from './sunrise';
 
 export type TokenProvider =
   | 'xStocks'
@@ -578,6 +579,17 @@ export function getTokenPageUrl(token: { symbol: string; mint?: string }): strin
 // ─── Combined ──────────────────────────────────────────────────────────────────
 
 // Remove placeholder tokens with empty mints. UK xStocks sit with the other xStocks.
-export const ALL_TOKENS = [...XSTOCKS, ...XSTOCKS_UK, ...PRESTOCKS, ...ONDO_TOKENS, ...BACKPACK_TOKENS, ...SECURITIZE_TOKENS].filter(t => t.mint !== '');
+// New Backpack Securities stocks go last so a bare /token/<symbol> that already resolved to an
+// earlier token with the same symbol (Securitize MO, DDOG) keeps resolving to it.
+const SUNRISE_NEW_TOKENS: StockToken[] = SUNRISE_NEW_STOCKS.map((n) => ({
+  symbol: n.symbol,
+  name: n.name,
+  mint: n.mint,
+  provider: 'Sunrise',
+  sector: 'Other',
+  company: n.symbol,
+}));
+
+export const ALL_TOKENS = [...XSTOCKS, ...XSTOCKS_UK, ...PRESTOCKS, ...ONDO_TOKENS, ...BACKPACK_TOKENS, ...SECURITIZE_TOKENS, ...SUNRISE_NEW_TOKENS].filter(t => t.mint !== '');
 
 export { getSecuritizeTradeUrl, SECURITIZE_STRUCTURE } from './securitize';

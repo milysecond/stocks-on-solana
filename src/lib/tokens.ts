@@ -590,6 +590,13 @@ const SUNRISE_NEW_TOKENS: StockToken[] = SUNRISE_NEW_STOCKS.map((n) => ({
   company: n.symbol,
 }));
 
-export const ALL_TOKENS = [...XSTOCKS, ...XSTOCKS_UK, ...PRESTOCKS, ...ONDO_TOKENS, ...BACKPACK_TOKENS, ...SECURITIZE_TOKENS, ...SUNRISE_NEW_TOKENS].filter(t => t.mint !== '');
+// LUV (Backpack Securities) and LUVx (xStocks) are in Jupiter's stocks feed but were missing
+// from the static list, so /token/luv and /token/luvx returned 404 while the site was on the fallback.
+const LUV_FALLBACK_TOKENS: StockToken[] = [
+  { symbol: 'LUVx', name: 'Southwest Airlines', mint: 'XseRUafvQDXZSddDFpsXQPBNggurszyztkh4TEnvEuM', provider: 'xStocks', sector: 'Other' },
+  { symbol: 'LUV', name: 'Southwest Airlines Co.', mint: 'LUV9GB51PNZNRyzzyYK3rtqFfvDvWtRiXZ34wVq2HrX', provider: 'Sunrise', sector: 'Other' },
+];
+
+export const ALL_TOKENS = [...XSTOCKS, ...XSTOCKS_UK, ...PRESTOCKS, ...ONDO_TOKENS, ...BACKPACK_TOKENS, ...SECURITIZE_TOKENS, ...SUNRISE_NEW_TOKENS, ...LUV_FALLBACK_TOKENS].filter(t => t.mint !== '');
 
 export { getSecuritizeTradeUrl, SECURITIZE_STRUCTURE } from './securitize';

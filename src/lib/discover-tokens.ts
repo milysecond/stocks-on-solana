@@ -112,7 +112,7 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const PAGE_ATTEMPTS = 3;
 const RETRY_BASE_MS = 300;
 /** Never wait longer than this on a single Retry-After, to stay inside request time limits. */
-const RETRY_AFTER_CAP_MS = 3_000;
+const RETRY_AFTER_CAP_MS = 1_000;
 /** Total time budget for retries across one crawl. */
 const RETRY_BUDGET_MS = 8_000;
 
@@ -134,9 +134,14 @@ function isRetryableStatus(status: number): boolean {
  * Fetch JSON with up to PAGE_ATTEMPTS attempts. Retries 429/5xx/network errors with
  * exponential backoff + jitter, honouring Retry-After (capped) when present.
  */
-async function fetchJsonWithRetry<T>(url: string, label: string, budget: RetryBudget): Promise<T> {
+async function fetchJsonWithRetry<T>(
+  url: string,
+  label: string,
+  budget: RetryBudget,
+  maxAttempts: number = PAGE_ATTEMPTS,
+): Promise<T> {
   let lastErr: unknown = null;
-  for (let attempt = 1; attempt <= PAGE_ATTEMPTS; attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     let retryAfter: number | null = null;
     try {
       const res = await fetch(url, {
@@ -151,7 +156,7 @@ async function fetchJsonWithRetry<T>(url: string, label: string, budget: RetryBu
       lastErr = e;
       if (e instanceof Error && /returned 4\d\d/.test(e.message) && !/returned (408|429)/.test(e.message)) throw e;
     }
-    if (attempt === PAGE_ATTEMPTS) break;
+    if (attempt === maxAttempts) break;
     const backoff = RETRY_BASE_MS * 2 ** (attempt - 1);
     const jittered = backoff + Math.random() * backoff;
     const wait = retryAfter != null ? Math.min(Math.max(retryAfter, backoff), RETRY_AFTER_CAP_MS) : jittered;
@@ -160,7 +165,7 @@ async function fetchJsonWithRetry<T>(url: string, label: string, budget: RetryBu
       break;
     }
     console.warn(
-      `[discover-tokens] ${label}: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}; retry ${attempt + 1}/${PAGE_ATTEMPTS} in ${Math.round(wait)}ms${retryAfter != null ? ' (Retry-After)' : ''}`,
+      `[discover-tokens] ${label}: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}; retry ${attempt + 1}/${maxAttempts} in ${Math.round(wait)}ms${retryAfter != null ? ' (Retry-After)' : ''}`,
     );
     await sleep(wait);
   }
@@ -169,11 +174,12 @@ async function fetchJsonWithRetry<T>(url: string, label: string, budget: RetryBu
 
 type Page = { assets: ScreenerAsset[]; total: number };
 
-async function fetchPage(offset: number, budget: RetryBudget): Promise<Page> {
+async function fetchPage(offset: number, budget: RetryBudget, attempts: number = PAGE_ATTEMPTS): Promise<Page> {
   return fetchJsonWithRetry<Page>(
     `${DATAPI_BASE}?offset=${offset}&includeOndoStatus=false`,
     `datapi offset=${offset}`,
     budget,
+    attempts,
   );
 }
 
@@ -212,26 +218,31 @@ function slimAsset(a: ScreenerAsset): ScreenerAsset {
   return out;
 }
 
-let lastGoodMem: { at: number; assets: ScreenerAsset[] } | null = null;
+type LastGood = { savedAt: number; assets: ScreenerAsset[] };
+let lastGoodMem: ({ at: number } & LastGood) | null = null;
 
-async function readLastGood(): Promise<ScreenerAsset[] | null> {
-  if (lastGoodMem && Date.now() - lastGoodMem.at < 10 * 60_000) return lastGoodMem.assets;
+async function readLastGoodEntry(fresh = false): Promise<LastGood | null> {
+  if (!fresh && lastGoodMem && Date.now() - lastGoodMem.at < 10 * 60_000) return lastGoodMem;
   const store = cacheStore();
-  if (!store) return lastGoodMem?.assets ?? null;
+  if (!store) return lastGoodMem;
   try {
     const hit = await store.match(new Request(LAST_GOOD_URL));
-    if (!hit) return lastGoodMem?.assets ?? null;
-    const data = (await hit.json()) as { assets?: ScreenerAsset[] };
-    if (!Array.isArray(data.assets) || data.assets.length === 0) return lastGoodMem?.assets ?? null;
-    lastGoodMem = { at: Date.now(), assets: data.assets };
-    return data.assets;
+    if (!hit) return lastGoodMem;
+    const data = (await hit.json()) as { savedAt?: number; assets?: ScreenerAsset[] };
+    if (!Array.isArray(data.assets) || data.assets.length === 0) return lastGoodMem;
+    lastGoodMem = { at: Date.now(), savedAt: Number(data.savedAt) || 0, assets: data.assets };
+    return lastGoodMem;
   } catch {
-    return lastGoodMem?.assets ?? null;
+    return lastGoodMem;
   }
 }
 
+async function readLastGood(): Promise<ScreenerAsset[] | null> {
+  return (await readLastGoodEntry())?.assets ?? null;
+}
+
 async function writeLastGood(assets: ScreenerAsset[]): Promise<void> {
-  lastGoodMem = { at: Date.now(), assets };
+  lastGoodMem = { at: Date.now(), savedAt: Date.now(), assets };
   const store = cacheStore();
   if (!store || assets.length < MIN_FULL_CRAWL) return;
   try {
@@ -266,6 +277,16 @@ async function fetchAllScreenerAssets(): Promise<ScreenerAsset[]> {
   }
   if (inflight) return inflight;
 
+  // Another isolate in this data centre may have crawled recently: reuse its saved copy
+  // instead of starting a new ~44-page crawl (cache-busted requests bypass the CDN cache).
+  const shared = await readLastGoodEntry(true);
+  if (shared && shared.savedAt && now - shared.savedAt < CACHE_TTL_MS && shared.assets.length >= MIN_FULL_CRAWL) {
+    memCache = { at: shared.savedAt, assets: shared.assets };
+    staleServedAt = 0;
+    return shared.assets;
+  }
+  if (inflight) return inflight;
+
   inflight = (async () => {
     const budget: RetryBudget = { deadline: Date.now() + RETRY_BUDGET_MS };
     try {
@@ -274,6 +295,10 @@ async function fetchAllScreenerAssets(): Promise<ScreenerAsset[]> {
       const total = first.total ?? assets.length;
       const failedOffsets: number[] = [];
 
+      // Later pages: skip retries when the last good crawl can fill a gap (saves up to ~2s per failed page).
+      const canFillGaps = Boolean(shared && shared.assets.length >= MIN_FULL_CRAWL);
+      const laterPageAttempts = canFillGaps ? 1 : PAGE_ATTEMPTS;
+
       if (total > PAGE_SIZE) {
         const pageCount = Math.ceil(total / PAGE_SIZE);
         // Lower concurrency to reduce 429 bursts; still chunked-parallel.
@@ -281,7 +306,7 @@ async function fetchAllScreenerAssets(): Promise<ScreenerAsset[]> {
         const CHUNK = 4;
         for (let i = 0; i < offsets.length; i += CHUNK) {
           const slice = offsets.slice(i, i + CHUNK);
-          const pages = await Promise.allSettled(slice.map((o) => fetchPage(o, budget)));
+          const pages = await Promise.allSettled(slice.map((o) => fetchPage(o, budget, laterPageAttempts)));
           pages.forEach((p, j) => {
             if (p.status === 'fulfilled') assets.push(...(p.value.assets ?? []));
             else failedOffsets.push(slice[j]);

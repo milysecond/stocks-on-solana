@@ -3,6 +3,7 @@ import { gbpFromUsd } from './money';
 import { XSTOCKS_UK } from './xstocks-uk';
 import { SECURITIZE_TOKENS } from './securitize';
 import { providerFromVerifiedMint } from './issuers';
+import { SUNRISE_NEW_STOCKS } from './sunrise';
 
 const DATAPI_BASE = 'https://datapi.jup.ag/v2/assets/stocks/24h';
 
@@ -219,6 +220,13 @@ function assetsToTokens(assets: ScreenerAsset[]): StockToken[] {
     if (!seen.has(s.mint)) {
       tokens.push(s);
       seen.add(s.mint);
+    }
+  }
+  // Verified Backpack Securities (Sunrise) stocks that Jupiter's stocks feed does not list yet.
+  for (const n of SUNRISE_NEW_STOCKS) {
+    if (!seen.has(n.mint)) {
+      tokens.push({ mint: n.mint, symbol: n.symbol, name: n.name, provider: 'Sunrise', sector: 'Other', company: n.symbol });
+      seen.add(n.mint);
     }
   }
   return tokens;

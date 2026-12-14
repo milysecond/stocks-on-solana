@@ -162,7 +162,34 @@ export const SUNRISE_LISTINGS: SunriseListing[] = [
   { symbol: "WULF", name: "TeraWulf - Backpack Securities", mint: "WULFeyfrj1VJKD9HhRTcW8R4g5HefUA11HDEdBv2WxD", assetClass: "stock" },
 ];
 
-export const SUNRISE_MINTS: ReadonlySet<string> = new Set(SUNRISE_LISTINGS.map((t) => t.mint));
+/**
+ * Backpack Securities stocks launched on Sunrise after the 17 Nov 2026 snapshot and newly
+ * listed on tokens.xyz (14 Dec 2026). Jupiter's stocks feed did not include them yet.
+ * Each mint: exists on-chain (Token-2022), metadata name "<Company> - Backpack Securities"
+ * with uri metadata.backpack.exchange, listed on backpack.exchange/tokenized-stocks/assets
+ * and in the app.sunrise.xyz/tokens payload.
+ */
+export const SUNRISE_NEW_STOCKS: SunriseListing[] = [
+  { symbol: "MO", name: "Altria Group - Backpack Securities", mint: "MzfS4jCbihsjBBXktuNNT8HvvE5ZujSTRHuCZNtfpZV", assetClass: "stock" },
+  { symbol: "BX", name: "Blackstone - Backpack Securities", mint: "BXj33ptJYSV1KiBLcVUR3RW61jKaM6A6rX3v2FnQazbu", assetClass: "stock" },
+  { symbol: "LNG", name: "Cheniere Energy - Backpack Securities", mint: "LNG9hfuAFWjhaxK2AH4Vu6a6hWB3xRT9EX9VnLZqTCo", assetClass: "stock" },
+  { symbol: "DDOG", name: "Datadog - Backpack Securities", mint: "DDjmFXyk9jANEjJ9hdz7DmvN2guzPL8MqBF2vYbyDFZ6", assetClass: "stock" },
+  { symbol: "FTNT", name: "Fortinet - Backpack Securities", mint: "FTNT4FzVP6ySTfLso1D6tCEPM3PHPES68iKKLiKGvWSL", assetClass: "stock" },
+  { symbol: "GILD", name: "Gilead Sciences - Backpack Securities", mint: "G1NXdieto2KxanUZrWRkaXUM83nELJNLQtipixmvXSty", assetClass: "stock" },
+  { symbol: "HLT", name: "Hilton Worldwide Holdings - Backpack Securities", mint: "HLTaFahhasRXxYGmt6Jsh7uxGF2NP1D6SJwq95egKLe8", assetClass: "stock" },
+  { symbol: "IBKR", name: "Interactive Brokers Group - Backpack Securities", mint: "BKRXeGXRregkRdqngccFwfDxhk79fP4G9DDTfBywKMFh", assetClass: "stock" },
+  { symbol: "MPWR", name: "Monolithic Power Systems - Backpack Securities", mint: "MPWRuECCJp5LniCWpEWvDNu4H17Z7Hj7cbfF5m4MbDG", assetClass: "stock" },
+  { symbol: "MS", name: "Morgan Stanley - Backpack Securities", mint: "MSZ5LmnjeSzCFZsXMsiy7RPDYc376vrcZR38BUTkbvc", assetClass: "stock" },
+  { symbol: "NU", name: "Nu Holdings - Backpack Securities", mint: "NUD6HURM6jMmn374iHH1ebVbTdPijN4mLzvz4HFoXyf", assetClass: "stock" },
+  { symbol: "NXPI", name: "NXP Semiconductors - Backpack Securities", mint: "NXPCCDk7jP2Js56He3ceGpsrXiRwFxR7uh2s3QL3N3E", assetClass: "stock" },
+  { symbol: "OKTA", name: "Okta - Backpack Securities", mint: "KTAceunndJRvBDEhw3DiwJmZN52rPX7C63RmrD5wpr6", assetClass: "stock" },
+  { symbol: "SNPS", name: "Synopsys - Backpack Securities", mint: "SNPSe4KwWBiWjTrrcyDicvcgv9byzMSgezCb2cmEDKq", assetClass: "stock" },
+  { symbol: "TJX", name: "The TJX Companies - Backpack Securities", mint: "TJXX9ZB8LPJJ384jr7gDmQxd8TWT8MmvE6dqhobtyK2", assetClass: "stock" },
+  { symbol: "VLO", name: "Valero Energy - Backpack Securities", mint: "VLdVo49YFRLPn2YQYi4cKgKAJAnwjkJvse7kvMja7yz", assetClass: "stock" },
+  { symbol: "ZM", name: "Zoom Communications - Backpack Securities", mint: "ZMrnzqPBpgZ7j7d2pWDLwZHE5e5v2K26kqbx1Rnw3Mn", assetClass: "stock" },
+];
+
+export const SUNRISE_MINTS: ReadonlySet<string> = new Set([...SUNRISE_LISTINGS, ...SUNRISE_NEW_STOCKS].map((t) => t.mint));
 
 /**
  * Sunrise app links have no published referral query parameter (checked

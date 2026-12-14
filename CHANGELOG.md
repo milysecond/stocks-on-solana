@@ -2,6 +2,12 @@
 
 Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see `git log`.
 
+## 2026-12-14
+- Added 17 Backpack Securities (Sunrise) stocks that tokens.xyz newly lists and that Jupiter's stocks feed does not carry yet: MO, BX, LNG, DDOG, FTNT, GILD, HLT, IBKR, MPWR, MS, NU, NXPI, OKTA, SNPS, TJX, VLO, ZM. Each mint was checked on-chain (Token-2022 metadata "<Company> - Backpack Securities", metadata.backpack.exchange URI), on Backpack's tokenized-securities list and in the Sunrise app. They are merged into the screener, token pages, sitemap and compare pages as Sunrise, and get Sunrise and Backpack links. Jupiter has no price for them yet, so prices show as unavailable until the feed picks them up.
+- The 18th tokens.xyz addition, LUV (Southwest Airlines), was already on the site as Sunrise.
+- Links to the Backpack Securities MO and DDOG carry `?mint=`, because `/token/mo` and `/token/ddog` open the Securitize tokens with the same symbol.
+- Reran `scripts/refresh-tokensxyz.mjs`: 682 screener mints now have an "Open on tokens.xyz" link, including all 18.
+
 ## 2026-12-09
 - Token pages: "Open on tokens.xyz" (https://tokens.xyz/<mint>) for the mints that have a page there. tokens.xyz answers 200 for unknown mints, so the list in `src/lib/tokensxyz-mints.ts` is built by checking page titles for "Token Not Found"; refresh it with `node scripts/refresh-tokensxyz.mjs`.
 - Backpack links fixed: the old `/trade/<SYMBOL>_USDC` URLs showed "Market Not Found" for most tickers. Links now go to `https://backpack.exchange/stocks/<TICKER>` for every mint on Backpack's tokenized-securities list (`src/lib/backpack-stocks.ts`, refresh with `node scripts/refresh-backpack-stocks.mjs`), matched by mint. The 9-ticker allowlist is gone.

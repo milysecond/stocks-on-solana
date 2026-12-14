@@ -7,6 +7,7 @@ Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see 
 - The 18th tokens.xyz addition, LUV (Southwest Airlines), was already on the site as Sunrise.
 - Links to the Backpack Securities MO and DDOG carry `?mint=`, because `/token/mo` and `/token/ddog` open the Securitize tokens with the same symbol.
 - The 17 new stocks are also in the static fallback list (`ALL_TOKENS`, appended last), so their pages keep working when Jupiter's feed fails and the site falls back to the static list.
+- Added LUV (Southwest Airlines, Sunrise) and LUVx (xStocks) to the static fallback list, so `/token/luv` and `/token/luvx` stay up when the live list falls back to about 545 tokens.
 - Reran `scripts/refresh-tokensxyz.mjs`: 682 screener mints now have an "Open on tokens.xyz" link, including all 18.
 
 ## 2026-12-09

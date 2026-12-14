@@ -554,9 +554,20 @@ export function getBackpackTradeUrl(token: Pick<StockToken, 'mint'>): string | n
 }
 
 /** Canonical in-app deep link for a token page (clean /token/{symbol} URL). */
+/**
+ * Mints whose bare /token/<symbol> URL resolves to a different token with the same symbol
+ * (checked 14 Dec 2026: /token/mo and /token/ddog open the Securitize tokens). Links to
+ * these mints carry ?mint= so they open the right page.
+ */
+const MINT_QUALIFIED_LINKS = new Set([
+  'MzfS4jCbihsjBBXktuNNT8HvvE5ZujSTRHuCZNtfpZV', // MO, Backpack Securities
+  'DDjmFXyk9jANEjJ9hdz7DmvN2guzPL8MqBF2vYbyDFZ6', // DDOG, Backpack Securities
+]);
+
 export function getTokenPagePath(token: { symbol: string; mint?: string }, opts?: { withMint?: boolean }): string {
   const base = `/token/${encodeURIComponent(token.symbol.toLowerCase())}`;
-  if (opts?.withMint && token.mint) return `${base}?mint=${encodeURIComponent(token.mint)}`;
+  const qualify = opts?.withMint || (!!token.mint && MINT_QUALIFIED_LINKS.has(token.mint));
+  if (qualify && token.mint) return `${base}?mint=${encodeURIComponent(token.mint)}`;
   return base;
 }
 

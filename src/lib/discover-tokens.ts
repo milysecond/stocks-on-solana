@@ -106,16 +106,150 @@ function providerFromAsset(asset: ScreenerAsset): TokenProvider {
   return 'Other';
 }
 
-async function fetchPage(offset: number): Promise<{ assets: ScreenerAsset[]; total: number }> {
-  const url = `${DATAPI_BASE}?offset=${offset}&includeOndoStatus=false`;
-  // Prefer short CDN cache at fetch layer when platform supports it
-  const res = await fetch(url, {
-    headers: { Accept: 'application/json' },
-    next: { revalidate: 20 },
-  });
-  if (!res.ok) throw new Error(`datapi returned ${res.status}`);
-  return res.json() as Promise<{ assets: ScreenerAsset[]; total: number }>;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Per-page retry policy for Jupiter datapi (429 / 5xx / network errors). */
+const PAGE_ATTEMPTS = 3;
+const RETRY_BASE_MS = 300;
+/** Never wait longer than this on a single Retry-After, to stay inside request time limits. */
+const RETRY_AFTER_CAP_MS = 3_000;
+/** Total time budget for retries across one crawl. */
+const RETRY_BUDGET_MS = 8_000;
+
+type RetryBudget = { deadline: number };
+
+function parseRetryAfter(h: string | null): number | null {
+  if (!h) return null;
+  const secs = Number(h);
+  if (Number.isFinite(secs)) return Math.max(0, secs * 1000);
+  const at = Date.parse(h);
+  return Number.isNaN(at) ? null : Math.max(0, at - Date.now());
 }
+
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status === 408 || status >= 500;
+}
+
+/**
+ * Fetch JSON with up to PAGE_ATTEMPTS attempts. Retries 429/5xx/network errors with
+ * exponential backoff + jitter, honouring Retry-After (capped) when present.
+ */
+async function fetchJsonWithRetry<T>(url: string, label: string, budget: RetryBudget): Promise<T> {
+  let lastErr: unknown = null;
+  for (let attempt = 1; attempt <= PAGE_ATTEMPTS; attempt++) {
+    let retryAfter: number | null = null;
+    try {
+      const res = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        next: { revalidate: 20 },
+      } as RequestInit);
+      if (res.ok) return (await res.json()) as T;
+      lastErr = new Error(`${label} returned ${res.status}`);
+      if (!isRetryableStatus(res.status)) throw lastErr;
+      retryAfter = parseRetryAfter(res.headers.get('retry-after'));
+    } catch (e) {
+      lastErr = e;
+      if (e instanceof Error && /returned 4\d\d/.test(e.message) && !/returned (408|429)/.test(e.message)) throw e;
+    }
+    if (attempt === PAGE_ATTEMPTS) break;
+    const backoff = RETRY_BASE_MS * 2 ** (attempt - 1);
+    const jittered = backoff + Math.random() * backoff;
+    const wait = retryAfter != null ? Math.min(Math.max(retryAfter, backoff), RETRY_AFTER_CAP_MS) : jittered;
+    if (Date.now() + wait > budget.deadline) {
+      console.warn(`[discover-tokens] ${label}: retry budget exhausted after attempt ${attempt}`);
+      break;
+    }
+    console.warn(
+      `[discover-tokens] ${label}: ${lastErr instanceof Error ? lastErr.message : String(lastErr)}; retry ${attempt + 1}/${PAGE_ATTEMPTS} in ${Math.round(wait)}ms${retryAfter != null ? ' (Retry-After)' : ''}`,
+    );
+    await sleep(wait);
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(`${label} failed`);
+}
+
+type Page = { assets: ScreenerAsset[]; total: number };
+
+async function fetchPage(offset: number, budget: RetryBudget): Promise<Page> {
+  return fetchJsonWithRetry<Page>(
+    `${DATAPI_BASE}?offset=${offset}&includeOndoStatus=false`,
+    `datapi offset=${offset}`,
+    budget,
+  );
+}
+
+/* ---------- Last good full crawl in the Cloudflare Cache API (per data centre) ---------- */
+
+const LAST_GOOD_URL = 'https://sos-internal-cache.stocksonsolana.com/jupiter-stocks-last-good-v1';
+const LAST_GOOD_TTL_S = 7 * 24 * 3600;
+/** Don't persist a crawl that is clearly incomplete. */
+const MIN_FULL_CRAWL = 1_000;
+
+function cacheStore(): Cache | null {
+  try {
+    return (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Keep only the fields this module reads, to keep the cached copy small. */
+function slimAsset(a: ScreenerAsset): ScreenerAsset {
+  const out: ScreenerAsset = { id: a.id, name: a.name, symbol: a.symbol };
+  if (a.usdPrice != null) out.usdPrice = a.usdPrice;
+  if (a.liquidity != null) out.liquidity = a.liquidity;
+  if (a.mcap != null) out.mcap = a.mcap;
+  if (a.tags) out.tags = a.tags;
+  if (a.createdAt) out.createdAt = a.createdAt;
+  if (a.firstPool?.createdAt) out.firstPool = { createdAt: a.firstPool.createdAt };
+  if (a.stockData) out.stockData = { id: a.stockData.id, price: a.stockData.price, mcap: a.stockData.mcap, updatedAt: a.stockData.updatedAt };
+  if (a.stats24h) {
+    out.stats24h = {
+      priceChange: a.stats24h.priceChange,
+      buyVolume: a.stats24h.buyVolume,
+      sellVolume: a.stats24h.sellVolume,
+    };
+  }
+  return out;
+}
+
+let lastGoodMem: { at: number; assets: ScreenerAsset[] } | null = null;
+
+async function readLastGood(): Promise<ScreenerAsset[] | null> {
+  if (lastGoodMem && Date.now() - lastGoodMem.at < 10 * 60_000) return lastGoodMem.assets;
+  const store = cacheStore();
+  if (!store) return lastGoodMem?.assets ?? null;
+  try {
+    const hit = await store.match(new Request(LAST_GOOD_URL));
+    if (!hit) return lastGoodMem?.assets ?? null;
+    const data = (await hit.json()) as { assets?: ScreenerAsset[] };
+    if (!Array.isArray(data.assets) || data.assets.length === 0) return lastGoodMem?.assets ?? null;
+    lastGoodMem = { at: Date.now(), assets: data.assets };
+    return data.assets;
+  } catch {
+    return lastGoodMem?.assets ?? null;
+  }
+}
+
+async function writeLastGood(assets: ScreenerAsset[]): Promise<void> {
+  lastGoodMem = { at: Date.now(), assets };
+  const store = cacheStore();
+  if (!store || assets.length < MIN_FULL_CRAWL) return;
+  try {
+    const body = JSON.stringify({ savedAt: Date.now(), assets: assets.map(slimAsset) });
+    await store.put(
+      new Request(LAST_GOOD_URL),
+      new Response(body, {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${LAST_GOOD_TTL_S}` },
+      }),
+    );
+  } catch (e) {
+    console.warn('[discover-tokens] could not store last good crawl:', e);
+  }
+}
+
+/** Remember the last good crawl in this isolate for STALE_TTL_MS when a crawl fails. */
+const STALE_TTL_MS = 20_000;
+let staleServedAt = 0;
 
 /**
  * Fetch ALL tokenized stocks Jupiter indexes.
@@ -126,36 +260,85 @@ async function fetchAllScreenerAssets(): Promise<ScreenerAsset[]> {
   if (memCache && now - memCache.at < CACHE_TTL_MS) {
     return memCache.assets;
   }
+  // After a failed crawl, briefly serve the last good list instead of hammering a rate-limited API.
+  if (memCache && staleServedAt && now - staleServedAt < STALE_TTL_MS) {
+    return memCache.assets;
+  }
   if (inflight) return inflight;
 
   inflight = (async () => {
+    const budget: RetryBudget = { deadline: Date.now() + RETRY_BUDGET_MS };
     try {
-      const first = await fetchPage(0);
+      const first = await fetchPage(0, budget);
       const assets = [...(first.assets ?? [])];
       const total = first.total ?? assets.length;
+      const failedOffsets: number[] = [];
 
       if (total > PAGE_SIZE) {
         const pageCount = Math.ceil(total / PAGE_SIZE);
-        // Cap concurrency bursts — still parallel but chunked
+        // Lower concurrency to reduce 429 bursts; still chunked-parallel.
         const offsets = Array.from({ length: pageCount - 1 }, (_, i) => (i + 1) * PAGE_SIZE);
-        const CHUNK = 6;
+        const CHUNK = 4;
         for (let i = 0; i < offsets.length; i += CHUNK) {
           const slice = offsets.slice(i, i + CHUNK);
-          const pages = await Promise.all(slice.map((o) => fetchPage(o)));
-          for (const page of pages) assets.push(...(page.assets ?? []));
+          const pages = await Promise.allSettled(slice.map((o) => fetchPage(o, budget)));
+          pages.forEach((p, j) => {
+            if (p.status === 'fulfilled') assets.push(...(p.value.assets ?? []));
+            else failedOffsets.push(slice[j]);
+          });
         }
       }
 
-      const seen = new Set<string>();
-      const unique: ScreenerAsset[] = [];
-      for (const a of assets) {
-        if (!a.id || seen.has(a.id)) continue;
-        seen.add(a.id);
-        unique.push(a);
+      const dedupe = (list: ScreenerAsset[]) => {
+        const seen = new Set<string>();
+        const out: ScreenerAsset[] = [];
+        for (const a of list) {
+          if (!a.id || seen.has(a.id)) continue;
+          seen.add(a.id);
+          out.push(a);
+        }
+        return out;
+      };
+
+      if (failedOffsets.length === 0) {
+        const unique = dedupe(assets);
+        memCache = { at: Date.now(), assets: unique };
+        staleServedAt = 0;
+        await writeLastGood(unique);
+        return unique;
       }
 
-      memCache = { at: Date.now(), assets: unique };
-      return unique;
+      // Some pages failed after retries: fill the gaps from the last good crawl if we have one.
+      const lastGood = await readLastGood();
+      if (lastGood && lastGood.length > 0) {
+        const fresh = dedupe(assets);
+        const seen = new Set(fresh.map((a) => a.id));
+        const merged = [...fresh, ...lastGood.filter((a) => !seen.has(a.id))];
+        console.warn(
+          `[discover-tokens] partial crawl: ${failedOffsets.length} page(s) failed (${failedOffsets.join(',')}); merged ${fresh.length} fresh + last good → ${merged.length} assets`,
+        );
+        memCache = { at: Date.now(), assets: merged };
+        staleServedAt = Date.now();
+        return merged;
+      }
+      // No last good crawl anywhere: a mostly complete partial crawl still beats the static list.
+      const partial = dedupe(assets);
+      if (partial.length >= Math.max(ALL_TOKENS.length, total * 0.8)) {
+        console.warn(`[discover-tokens] partial crawl: ${failedOffsets.length} page(s) failed, no last good crawl; serving ${partial.length}/${total} fresh assets`);
+        memCache = { at: Date.now(), assets: partial };
+        staleServedAt = Date.now();
+        return partial;
+      }
+      throw new Error(`datapi crawl incomplete: ${failedOffsets.length} page(s) failed and no last good crawl`);
+    } catch (e) {
+      const lastGood = (memCache && memCache.assets.length >= MIN_FULL_CRAWL ? memCache.assets : null) ?? (await readLastGood());
+      if (lastGood && lastGood.length > 0) {
+        console.warn(`[discover-tokens] crawl failed (${e instanceof Error ? e.message : String(e)}); serving last good crawl (${lastGood.length} assets)`);
+        memCache = { at: memCache?.at ?? 0, assets: lastGood };
+        staleServedAt = Date.now();
+        return lastGood;
+      }
+      throw e;
     } finally {
       inflight = null;
     }
@@ -168,9 +351,9 @@ async function fetchAllScreenerAssets(): Promise<ScreenerAsset[]> {
 async function fetchScreener(key: string): Promise<ScreenerAsset[]> {
   const fetchP = async (offset: number) => {
     const url = `${DATAPI_BASE}?stocks=${key}&offset=${offset}&includeOndoStatus=false`;
-    const res = await fetch(url, { next: { revalidate: 20 } } as RequestInit);
-    if (!res.ok) throw new Error(`datapi ${key} returned ${res.status}`);
-    return res.json() as Promise<{ assets: ScreenerAsset[]; total: number }>;
+    return fetchJsonWithRetry<{ assets: ScreenerAsset[]; total: number }>(url, `datapi ${key}`, {
+      deadline: Date.now() + RETRY_BUDGET_MS,
+    });
   };
   const first = await fetchP(0);
   const assets = [...(first.assets ?? [])];
@@ -288,7 +471,7 @@ export async function discoverTokens(): Promise<StockToken[]> {
     const discovered = assetsToTokens(assets);
     return discovered.length > 0 ? discovered : ALL_TOKENS;
   } catch (e) {
-    console.error('[discover-tokens] Falling back to static list:', e);
+    console.error('[discover-tokens] Falling back to static list (no last good crawl):', e);
     return ALL_TOKENS;
   }
 }

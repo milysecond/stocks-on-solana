@@ -6,6 +6,7 @@ Dates are real commit dates (Melbourne, UTC+11). Nothing here is backdated; see 
 - Added 17 Backpack Securities (Sunrise) stocks that tokens.xyz newly lists and that Jupiter's stocks feed does not carry yet: MO, BX, LNG, DDOG, FTNT, GILD, HLT, IBKR, MPWR, MS, NU, NXPI, OKTA, SNPS, TJX, VLO, ZM. Each mint was checked on-chain (Token-2022 metadata "<Company> - Backpack Securities", metadata.backpack.exchange URI), on Backpack's tokenized-securities list and in the Sunrise app. They are merged into the screener, token pages, sitemap and compare pages as Sunrise, and get Sunrise and Backpack links. Jupiter has no price for them yet, so prices show as unavailable until the feed picks them up.
 - The 18th tokens.xyz addition, LUV (Southwest Airlines), was already on the site as Sunrise.
 - Links to the Backpack Securities MO and DDOG carry `?mint=`, because `/token/mo` and `/token/ddog` open the Securitize tokens with the same symbol.
+- The 17 new stocks are also in the static fallback list (`ALL_TOKENS`, appended last), so their pages keep working when Jupiter's feed fails and the site falls back to the static list.
 - Reran `scripts/refresh-tokensxyz.mjs`: 682 screener mints now have an "Open on tokens.xyz" link, including all 18.
 
 ## 2026-12-09

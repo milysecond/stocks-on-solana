@@ -46,6 +46,8 @@ type Venue = {
   sponsored?: boolean;
   /** Regular cash-session hours, when published for that market. */
   hours?: string;
+  /** Internal screener filter for shares listed on this exchange. */
+  browse?: { href: string; label: string };
 };
 
 const SOLANA_VENUES: Venue[] = [
@@ -218,8 +220,8 @@ const ISSUERS: Venue[] = [
 
 /** Major world equity exchanges — markets that tokenized stocks track */
 const WORLD_EXCHANGES: Venue[] = [
-  { name: 'NYSE', kind: 'world', region: 'Americas', blurb: 'New York Stock Exchange — the world’s largest equity exchange by market cap.', url: 'https://www.nyse.com', tag: 'US', color: '#5b8def' },
-  { name: 'NASDAQ', kind: 'world', region: 'Americas', blurb: 'Tech-heavy US exchange home to Apple, Microsoft, NVIDIA, Tesla and more.', url: 'https://www.nasdaq.com', tag: 'US', color: '#0a1f44' },
+  { name: 'NYSE', kind: 'world', region: 'Americas', blurb: 'New York Stock Exchange — the world’s largest equity exchange by market cap.', url: 'https://www.nyse.com', tag: 'US', color: '#5b8def', browse: { href: '/?exchange=us', label: 'Browse US shares' } },
+  { name: 'NASDAQ', kind: 'world', region: 'Americas', blurb: 'Tech-heavy US exchange home to Apple, Microsoft, NVIDIA, Tesla and more.', url: 'https://www.nasdaq.com', tag: 'US', color: '#0a1f44', browse: { href: '/?exchange=us', label: 'Browse US shares' } },
   { name: 'CBOE', kind: 'world', region: 'Americas', blurb: 'Options and equities venue; VIX and US listed products.', url: 'https://www.cboe.com', tag: 'US', color: '#00a3e0' },
   { name: 'TSX', kind: 'world', region: 'Americas', blurb: 'Toronto Stock Exchange — Canada’s senior equity market.', url: 'https://www.tsx.com', tag: 'CA', color: '#e31837' },
   { name: 'B3', kind: 'world', region: 'Americas', blurb: 'Brasil Bolsa Balcão — Latin America’s largest exchange group.', url: 'https://www.b3.com.br', tag: 'BR', color: '#00a859' },
@@ -233,23 +235,24 @@ const WORLD_EXCHANGES: Venue[] = [
     url: 'https://www.londonstockexchange.com',
     tag: 'UK',
     color: '#0033a0',
-    hours: '08:00–16:30 Europe/London · Mon–Fri',
+    hours: '08:00–16:30 Europe/London · Mon–Fri.',
+    browse: { href: '/?exchange=europe', label: 'Browse European shares' }
   },
-  { name: 'Euronext', kind: 'world', region: 'EMEA', blurb: 'Pan-European exchange (Paris, Amsterdam, Brussels, Lisbon, Dublin, Oslo).', url: 'https://www.euronext.com', tag: 'EU', color: '#e30613' },
-  { name: 'Deutsche Börse', kind: 'world', region: 'EMEA', blurb: 'Frankfurt Xetra — Germany’s primary cash equity market.', url: 'https://www.deutsche-boerse.com', tag: 'DE', color: '#0018a8' },
+  { name: 'Euronext', kind: 'world', region: 'EMEA', blurb: 'Pan-European exchange (Paris, Amsterdam, Brussels, Lisbon, Dublin, Oslo).', url: 'https://www.euronext.com', tag: 'EU', color: '#e30613', browse: { href: '/?exchange=europe', label: 'Browse European shares' } },
+  { name: 'Deutsche Börse', kind: 'world', region: 'EMEA', blurb: 'Frankfurt Xetra — Germany’s primary cash equity market.', url: 'https://www.deutsche-boerse.com', tag: 'DE', color: '#0018a8', browse: { href: '/?exchange=europe', label: 'Browse European shares' } },
   { name: 'SIX Swiss', kind: 'world', region: 'EMEA', blurb: 'Swiss Exchange — home of Nestlé, Roche, Novartis and the SMI.', url: 'https://www.six-group.com/en/products-services/the-swiss-stock-exchange.html', tag: 'CH', color: '#e30613' },
-  { name: 'Borsa Italiana', kind: 'world', region: 'EMEA', blurb: 'Milan equity market, part of Euronext group.', url: 'https://www.borsaitaliana.it', tag: 'IT', color: '#009246' },
-  { name: 'BME', kind: 'world', region: 'EMEA', blurb: 'Bolsas y Mercados Españoles — Spanish equity markets.', url: 'https://www.bolsasymercados.es', tag: 'ES', color: '#c60b1e' },
+  { name: 'Borsa Italiana', kind: 'world', region: 'EMEA', blurb: 'Milan equity market, part of Euronext group.', url: 'https://www.borsaitaliana.it', tag: 'IT', color: '#009246', browse: { href: '/?exchange=europe', label: 'Browse European shares' } },
+  { name: 'BME', kind: 'world', region: 'EMEA', blurb: 'Bolsas y Mercados Españoles — Spanish equity markets.', url: 'https://www.bolsasymercados.es', tag: 'ES', color: '#c60b1e', browse: { href: '/?exchange=europe', label: 'Browse European shares' } },
   { name: 'Nasdaq Stockholm', kind: 'world', region: 'EMEA', blurb: 'Nordic equities — Sweden and regional listings.', url: 'https://www.nasdaq.com/solutions/nasdaq-nordic', tag: 'SE', color: '#003366' },
   { name: 'JSE', kind: 'world', region: 'EMEA', blurb: 'Johannesburg Stock Exchange — Africa’s largest equity market.', url: 'https://www.jse.co.za', tag: 'ZA', color: '#007a4d' },
   { name: 'TADAWUL', kind: 'world', region: 'EMEA', blurb: 'Saudi Exchange — Middle East’s deepest equity market.', url: 'https://www.saudiexchange.sa', tag: 'SA', color: '#006c35' },
   { name: 'TASE', kind: 'world', region: 'EMEA', blurb: 'Tel Aviv Stock Exchange — Israel’s primary market.', url: 'https://www.tase.co.il', tag: 'IL', color: '#0038b8' },
 
   { name: 'TSE / JPX', kind: 'world', region: 'APAC', blurb: 'Tokyo Stock Exchange — Japan’s main board (Nikkei, TOPIX).', url: 'https://www.jpx.co.jp', tag: 'JP', color: '#bc002d' },
-  { name: 'HKEX', kind: 'world', region: 'APAC', blurb: 'Hong Kong Exchanges — gateway for China and Asia listings.', url: 'https://www.hkex.com.hk', tag: 'HK', color: '#0066b3' },
+  { name: 'HKEX', kind: 'world', region: 'APAC', blurb: 'Hong Kong Exchanges — gateway for China and Asia listings.', url: 'https://www.hkex.com.hk', tag: 'HK', color: '#0066b3', browse: { href: '/?exchange=hkex', label: 'Browse HKEX shares' } },
   { name: 'SSE', kind: 'world', region: 'APAC', blurb: 'Shanghai Stock Exchange — A-shares and China blue chips.', url: 'https://www.sse.com.cn', tag: 'CN', color: '#de2910' },
   { name: 'SZSE', kind: 'world', region: 'APAC', blurb: 'Shenzhen Stock Exchange — growth and tech A-shares.', url: 'https://www.szse.cn', tag: 'CN', color: '#de2910' },
-  { name: 'KRX', kind: 'world', region: 'APAC', blurb: 'Korea Exchange — KOSPI and KOSDAQ markets.', url: 'https://www.krx.co.kr', tag: 'KR', color: '#003478' },
+  { name: 'KRX', kind: 'world', region: 'APAC', blurb: 'Korea Exchange — KOSPI and KOSDAQ markets.', url: 'https://www.krx.co.kr', tag: 'KR', color: '#003478', browse: { href: '/?exchange=korea', label: 'Browse Korea shares' } },
   { name: 'TWSE', kind: 'world', region: 'APAC', blurb: 'Taiwan Stock Exchange — TSMC and electronics supply chain.', url: 'https://www.twse.com.tw', tag: 'TW', color: '#fe0000' },
   { name: 'SGX', kind: 'world', region: 'APAC', blurb: 'Singapore Exchange — ASEAN and regional listings.', url: 'https://www.sgx.com', tag: 'SG', color: '#e31c23' },
   { name: 'ASX', kind: 'world', region: 'APAC', blurb: 'Australian Securities Exchange — equities and ETFs down under.', url: 'https://www.asx.com.au', tag: 'AU', color: '#00008b' },
@@ -442,6 +445,40 @@ function LseHours() {
 }
 
 function VenueCard({ v, compact }: { v: Venue; compact?: boolean }) {
+  if (v.browse) {
+    // Card holds two links (external exchange + internal screener), so it can't be one <a>.
+    return (
+      <div
+        style={{
+          ...card,
+          padding: compact ? '14px 16px' : '18px 18px',
+        }}
+      >
+        <a
+          href={v.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}
+        >
+          <VenueCardInner v={v} compact={compact} />
+        </a>
+        <a
+          href={v.browse.href}
+          style={{
+            display: 'inline-block',
+            marginTop: 10,
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: 0.6,
+            color: '#ffb000',
+            textDecoration: 'none',
+          }}
+        >
+          {v.browse.label} →
+        </a>
+      </div>
+    );
+  }
   return (
     <a
       href={v.url}
@@ -452,6 +489,13 @@ function VenueCard({ v, compact }: { v: Venue; compact?: boolean }) {
         padding: compact ? '14px 16px' : '18px 18px',
       }}
     >
+      <VenueCardInner v={v} compact={compact} />
+    </a>
+  );
+}
+
+function VenueCardInner({ v, compact }: { v: Venue; compact?: boolean }) {
+  return (
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
         {v.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -502,7 +546,6 @@ function VenueCard({ v, compact }: { v: Venue; compact?: boolean }) {
           {v.hours ? <div style={hoursLine}>{v.hours}</div> : null}
         </div>
       </div>
-    </a>
   );
 }
 

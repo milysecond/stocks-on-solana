@@ -1,5 +1,6 @@
 'use client';
 
+import { EXCHANGE_LABEL, listingExchange } from '@/lib/listing-markets';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import ShareButtons, { tokenShareText } from '@/components/ShareButtons';
 import LoadingOrb from '@/components/LoadingOrb';
@@ -390,7 +391,7 @@ export default function TokenDetailClient(props: TokenDetailProps) {
             Company:{' '}
             <a href={companySearch} target="_blank" rel="noopener noreferrer" style={{ color: '#ccc' }}>
               {name} · {quoteCurrency === 'GBP' ? '' : '$'}{underlying}
-              {venue === 'LSE' ? ' · LSE' : ''}
+              {listingExchange(mint) ? ' · ' + EXCHANGE_LABEL[listingExchange(mint)!] : venue === 'LSE' ? ' · LSE' : ''}
             </a>
           </div>
           <ShareButtons

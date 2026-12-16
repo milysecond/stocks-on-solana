@@ -10,6 +10,12 @@ import { getSunriseHomeUrl, getSunriseTradeUrl } from '@/lib/sunrise';
 import { ListingHoursLine, MarketStatusItem } from '@/components/MarketHours';
 import { formatMoney } from '@/lib/money';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
+import {
+  listingExchange,
+  listingMarket,
+  parseMarketParam,
+  type ListingMarket,
+} from '@/lib/listing-markets';
 import ShareButtons from '@/components/ShareButtons';
 import LoadingOrb from '@/components/LoadingOrb';
 import CreditStrip from '@/components/CreditStrip';
@@ -295,7 +301,7 @@ function TokenModal({ row, onClose, onPrev, onNext, index, total, starred, toggl
             <TokenIcon symbol={row.symbol} mint={row.mint} size={44} />
             <div>
               <div className="tm-name">{row.name}</div>
-              <div className="tm-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} /></div>
+              <div className="tm-symbol">{row.symbol}{listingTag(row)} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} /></div>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -564,7 +570,7 @@ function DesktopTable({ sorted, SortIcon, toggleSort, starred, toggleStar }: {
                     <TokenIcon symbol={row.symbol} mint={row.mint} size={26} />
                     <div>
                       <div className="token-name">{row.name}</div>
-                      <div className="token-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} compact /></div>
+                      <div className="token-symbol">{row.symbol}{listingTag(row)} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} compact /></div>
                     </div>
                   </Link>
                 </td>
@@ -715,6 +721,21 @@ function useClientSearchParams(): URLSearchParams {
   return params;
 }
 
+/** " · HKEX" / " · Xetra" for non-US listings; keeps the existing " · LSE" tag. */
+function listingTag(row: { mint: string; venue?: string }): string {
+  const ex = listingExchange(row.mint);
+  if (ex) return ' · ' + (ex === 'XETRA' ? 'Xetra' : ex);
+  return row.venue === 'LSE' ? ' · LSE' : '';
+}
+
+const MARKET_PILLS: [ListingMarket | null, string][] = [
+  [null, 'ALL'],
+  ['us', 'US'],
+  ['hkex', 'HKEX'],
+  ['europe', 'EUROPE'],
+  ['korea', 'KOREA'],
+];
+
 function HomeInner() {
   const searchParams = useClientSearchParams();
 
@@ -739,6 +760,8 @@ function HomeInner() {
   const [search, setSearch] = useState('');
   const [providerFilter, setProviderFilter] = useState<string | null>(null);
   const [ageFilter, setAgeFilter] = useState<AgeFilter>(null);
+  /** Exchange / region filter (?exchange=hkex). null = all markets. */
+  const [marketFilter, setMarketFilter] = useState<ListingMarket | null>(null);
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 20;
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -951,6 +974,8 @@ function HomeInner() {
     const qParam = searchParams.get('q');
     const sectorParam = searchParams.get('sector');
     if (qParam) setSearch(qParam);
+    // ?exchange=hkex (or ?market=hkex), case-insensitive; follows back/forward
+    setMarketFilter(parseMarketParam(searchParams.get('exchange') ?? searchParams.get('market')));
     if (sectorParam) {
       // soft-filter via search if sector matches provider-like names; else leave in search
       setSearch(prev => prev || sectorParam);
@@ -1048,6 +1073,24 @@ function HomeInner() {
     };
   }, []);
 
+  const selectMarket = (next: ListingMarket | null) => {
+    setMarketFilter(next);
+    setPage(1);
+    if (typeof window === 'undefined' || window.location.pathname !== '/') return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('market');
+    if (next) url.searchParams.set('exchange', next);
+    else url.searchParams.delete('exchange');
+    const qs = url.searchParams.toString();
+    window.history.replaceState(window.history.state, '', url.pathname + (qs ? '?' + qs : ''));
+  };
+
+  const marketCounts = (() => {
+    const c: Record<ListingMarket, number> = { us: 0, hkex: 0, europe: 0, korea: 0 };
+    for (const r of rows) c[listingMarket(r.mint)] += 1;
+    return c;
+  })();
+
   const NOW_SEC = Date.now() / 1000;
 
   const sorted = [...rows]
@@ -1074,7 +1117,8 @@ function HomeInner() {
         // createdAt not loaded yet — don't filter out
         matchesAge = true;
       }
-      return matchesSearch && matchesProvider && matchesAge;
+      const matchesMarket = !marketFilter || listingMarket(r.mint) === marketFilter;
+      return matchesSearch && matchesProvider && matchesAge && matchesMarket;
     })
     .sort((a, b) => {
       // Starred always float to top
@@ -1369,6 +1413,34 @@ function HomeInner() {
           flex-shrink: 0;
           margin-left: auto;
           padding: 2px 4px;
+        }
+
+        /* ── Exchange / region filter ── */
+        .market-bar {
+          padding: 7px 12px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          overflow-x: auto;
+          border-bottom: 1px solid var(--border);
+          background: #0d0d0d;
+        }
+        .market-bar::-webkit-scrollbar { display: none; }
+        .market-bar-label {
+          font-size: 9px;
+          color: var(--text-dim);
+          letter-spacing: 1px;
+          flex-shrink: 0;
+        }
+        .market-chip { flex-shrink: 0; }
+        .market-chip-count { opacity: 0.65; font-weight: 500; margin-left: 2px; }
+        .market-chip.active .market-chip-count { opacity: 0.9; }
+        .market-bar-note {
+          font-size: 9px;
+          color: #666;
+          letter-spacing: 0.3px;
+          white-space: nowrap;
+          margin-left: 6px;
         }
 
         /* ── Sort bar (mobile) ── */
@@ -2437,6 +2509,34 @@ function HomeInner() {
           </div>
         )}
 
+        {/* Exchange / region filter */}
+        {rows.length > 0 && (
+          <div className="market-bar" role="group" aria-label="Filter by exchange or region">
+            <span className="market-bar-label">MARKET:</span>
+            {MARKET_PILLS.map(([key, label]) => {
+              const active = marketFilter === key;
+              const count = key === null ? rows.length : marketCounts[key];
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  className={'sort-chip market-chip' + (active ? ' active' : '')}
+                  aria-pressed={active}
+                  onClick={() => selectMarket(active && key !== null ? null : key)}
+                  title={key === 'hkex' ? 'Hong Kong (HKEX) listed shares' : key === 'europe' ? 'London, Xetra, Euronext, Borsa Italiana, Madrid and other European listings' : key === 'korea' ? 'Korea Exchange (KRX) listed shares' : key === 'us' ? 'US listings, including US-listed ADRs and ETFs' : 'All markets'}
+                >
+                  {label} <span className="market-chip-count">{count}</span>
+                </button>
+              );
+            })}
+            {marketFilter && marketFilter !== 'us' && (
+              <span className="market-bar-note">
+                {marketFilter === 'hkex' ? 'HKEX-listed shares · US-listed China ADRs (BABA, JD, BIDU…) stay under US' : marketFilter === 'europe' ? 'European listings · US-listed ADRs stay under US' : 'KRX-listed shares · US-listed Korea ADRs stay under US'}
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Sort bar (mobile) */}
         <div className="sort-bar">
           <span style={{ fontSize: 9, color: 'var(--text-dim)', letterSpacing: 1, flexShrink: 0 }}>SORT:</span>
@@ -2469,7 +2569,7 @@ function HomeInner() {
                     <TokenIcon symbol={row.symbol} mint={row.mint} size={28} />
                     <div>
                       <div className="token-name">{row.name}</div>
-                      <div className="token-symbol">{row.symbol}{row.venue === 'LSE' ? ' · LSE' : ''} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} compact /></div>
+                      <div className="token-symbol">{row.symbol}{listingTag(row)} <IssuerBadge provider={row.provider} name={row.name} symbol={row.symbol} compact /></div>
                     </div>
                   </Link>
                   <div style={{ textAlign: 'right' }}>

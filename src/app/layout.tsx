@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import Script from 'next/script';
 import CreditStrip from '@/components/CreditStrip';
+import ChristmasSnow from '@/components/ChristmasSnow'; // seasonal: remove on 30 Dec 2026
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_TWITTER_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import './globals.css';
 
@@ -112,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>{children}</div>
         <CreditStrip as="footer" />
+        <ChristmasSnow />
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
           strategy="afterInteractive"

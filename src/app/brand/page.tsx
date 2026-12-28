@@ -257,6 +257,141 @@ export default function BrandPage() {
         </Card>
       </Section>
 
+      <Section title="3D mascot · Stonks Raging Bull">
+        <a
+          href="/mascot"
+          style={{
+            display: 'block',
+            background: '#0a0a0a',
+            border: '1px solid #1e1e1e',
+            borderRadius: 10,
+            overflow: 'hidden',
+            lineHeight: 0,
+            marginBottom: 12,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/mascot/stonks-bull-hero-sos.png"
+            alt="Stonks Raging Bull, the Stocks on Solana 3D mascot, charging over gradient Solana bars"
+            width={1280}
+            height={720}
+            style={{ width: '100%', height: 'auto', display: 'block' }}
+          />
+        </a>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gap: 10,
+            marginBottom: 12,
+          }}
+        >
+          <a
+            href="/mascot"
+            style={{
+              display: 'block',
+              background: '#0a0a0a',
+              border: '1px solid #1e1e1e',
+              borderRadius: 10,
+              overflow: 'hidden',
+              lineHeight: 0,
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/mascot/stonks-bull-turnaround-sos.png"
+              alt="Stonks Raging Bull raw 3D views: front, charging side, and back"
+              width={1280}
+              height={720}
+              loading="lazy"
+              style={{ width: '100%', height: 'auto', display: 'block' }}
+            />
+          </a>
+          <video
+            src="/mascot/stonks-bull-running-sos.mp4"
+            poster="/mascot/stonks-bull-turnaround-sos.png"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Stonks Raging Bull running animation"
+            style={{
+              width: '100%',
+              height: 'auto',
+              display: 'block',
+              background: '#0a0a0a',
+              border: '1px solid #1e1e1e',
+              borderRadius: 10,
+            }}
+          />
+        </div>
+        <p style={{ fontSize: 14, lineHeight: 1.7, color: '#ccc', margin: '0 0 14px' }}>
+          The Stonks Raging Bull is the 3D mascot: a faceted, low-poly evolution of the geometric bull
+          mark, flowing from violet hindquarters through amber to a gold head and horns.
+        </p>
+        <div style={{ marginBottom: 14 }}>
+          <a
+            href="/mascot"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: '10px 18px',
+              borderRadius: 8,
+              background: 'linear-gradient(135deg, #f8f700 0%, #fbae17 45%, #7f47dd 100%)',
+              color: '#0a0a0a',
+              fontWeight: 700,
+              fontSize: 13,
+              textDecoration: 'none',
+              letterSpacing: 0.5,
+            }}
+          >
+            Open the 3D mascot page →
+          </a>
+        </div>
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[
+            { label: 'Hero pose', href: '/mascot/stonks-bull-hero-sos.png', note: 'PNG · 1280×720' },
+            { label: 'Brand bible turnaround sheet', href: '/mascot/stonks-bull-turnaround-sheet.png', note: 'PNG · 2400×1950' },
+            { label: 'Raw 3D views', href: '/mascot/stonks-bull-turnaround-sos.png', note: 'PNG · 1280×720' },
+            { label: 'Running animation', href: '/mascot/stonks-bull-running-sos.mp4', note: 'MP4 · 1920×1080 · 24 fps' },
+          ].map((a) => (
+            <li key={a.href}>
+              <a
+                href={a.href}
+                download
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  padding: '12px 14px',
+                  background: '#111',
+                  border: '1px solid #1e1e1e',
+                  borderRadius: 8,
+                  textDecoration: 'none',
+                  color: '#ddd',
+                  fontSize: 13,
+                }}
+              >
+                <span>
+                  <strong style={{ color: '#ffb000' }}>{a.label}</strong>
+                  <span style={{ color: '#666', marginLeft: 10 }}>{a.note}</span>
+                </span>
+                <span style={{ color: '#555', fontSize: 11, letterSpacing: 1 }}>DOWNLOAD</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p style={{ fontSize: 13, color: '#666', marginTop: 14, lineHeight: 1.6 }}>
+          Full mascot sheet, palette, and silhouette rules:{' '}
+          <a href="/mascot" style={{ color: '#ffb000' }}>
+            stocksonsolana.com/mascot
+          </a>
+          .
+        </p>
+      </Section>
+
       <p style={{ fontSize: 13, color: '#555' }}>
         Need assets in bulk? See the{' '}
         <a href="/press" style={{ color: '#ffb000' }}>
